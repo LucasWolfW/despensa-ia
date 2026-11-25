@@ -1,6 +1,4 @@
-# 🥫 Despensa IA — Etapa 2 (codificação das telas)
-
-> **Etapa 2:** telas, navegação com parâmetros e persistência **local** (AsyncStorage). Autenticação, Firestore e regras de acesso entram na Etapa 3, como previsto no enunciado.
+# 🥫 Despensa IA
 
 Aplicativo React Native (Expo) para **reduzir o desperdício de alimentos em casa**. O usuário fotografa as compras e a IA cadastra os itens com uma validade estimada. O app avisa antes de cada item vencer e monta planos de refeição usando primeiro o que está para estragar.
 
@@ -12,8 +10,8 @@ Autor: Lucas Giovane Wolf Wiebbelling.
 | Requisito do enunciado | Como foi atendido |
 |---|---|
 | Mínimo de 5 telas além de login/cadastro | Despensa, Adicionar, Refeições, Perfil, Detalhe do item, Formulário do item, Câmera, Revisão da IA, Plano de refeições (9 telas) |
-| Autenticação | Prevista para a Etapa 3 |
-| Persistência local, CRUD na interface | AsyncStorage (`src/services/localStore.js` + `pantryRepository.js`) com criar, ler, editar, excluir e consumir itens |
+| Autenticação com sessão persistente | Firebase Auth (e-mail/senha) com persistência no AsyncStorage. As telas privadas só existem na navegação quando há usuário logado |
+| Persistência local e remota, CRUD na interface | Firestore (`users/{uid}/items`, `users/{uid}/plans`) + cache e fila offline no AsyncStorage. É possível criar, ler, editar, excluir e consumir itens |
 | API externa com erro e carregamento | Open Food Facts (busca por código de barras), com timeout, mensagens de erro e indicador de carregamento |
 | Recurso nativo com permissão negada tratada | Câmera (código de barras e foto) e notificações locais de vencimento. Se o usuário negar, o app explica o motivo, oferece abrir as configurações e mostra um caminho alternativo |
 | IA generativa útil no fluxo | Gemini: (1) transforma a **foto das compras/nota fiscal** ou um **texto livre** em itens estruturados com validade estimada; (2) gera um **plano de refeições anti-desperdício** com os itens da despensa. Tem fallback sem IA |
@@ -28,11 +26,18 @@ git clone <url-do-repositorio> despensa-ia
 cd despensa-ia
 npm install
 npx expo install --fix      # alinha as versões das libs com o SDK do seu Expo Go
-cp .env.example .env        # (opcional) chave do Gemini
+cp .env.example .env        # preencha as chaves (ver abaixo)
 npx expo start -c
 ```
 
 Em seguida, leia o QR Code exibido no terminal com o Expo Go (Android) ou com a câmera (iOS). O celular e o computador precisam estar na mesma rede. Se não estiverem, use `npx expo start --tunnel`.
+
+### Configurar o Firebase
+
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (plano Spark, gratuito).
+2. Em **Authentication → Método de login**, ative **E-mail/senha**.
+3. Em **Firestore Database**, crie o banco (modo produção) e cole o conteúdo de [`firestore.rules`](firestore.rules) na aba **Regras**. Também é possível publicar com `firebase deploy --only firestore:rules`.
+4. Em **Configurações do projeto → Seus apps**, adicione um app **Web** e copie os valores para o `.env` (`EXPO_PUBLIC_FIREBASE_*`).
 
 ### Configurar a IA (Gemini)
 
@@ -41,13 +46,22 @@ Em seguida, leia o QR Code exibido no terminal com o Expo Go (Android) ou com a 
 
 Sem a chave da IA o app continua funcionando: o cadastro manual, o código de barras e o plano em modo "prioridades sem IA" seguem disponíveis.
 
+### Variáveis de ambiente
+
+| Variável | Para quê |
+|---|---|
+| `EXPO_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID` | Configuração do app Web do Firebase |
+| `EXPO_PUBLIC_GEMINI_API_KEY` | Chave do Google AI Studio |
+| `EXPO_PUBLIC_GEMINI_MODEL` | Modelo do Gemini (opcional) |
+
 ## Estrutura
 
 ```
-App.js                      ponto de entrada
-src/config                  variáveis de ambiente
-src/context                 AuthContext (usuário local nesta etapa) e PantryContext
-src/services                pantryRepository (local), localStore (AsyncStorage),
+App.js                      ponto de entrada (verifica o .env)
+firestore.rules             regras de acesso do Firestore
+src/config                  env e inicialização do Firebase
+src/context                 AuthContext (sessão) e PantryContext (estado da despensa)
+src/services                pantryRepository (Firestore + cache/fila offline), localStore (AsyncStorage),
                             gemini (IA), openFoodFacts (API externa), notifications (lembretes)
 src/screens                 telas
 src/components              componentes de UI (botões, campos, estados de carregamento/vazio/erro)
@@ -59,7 +73,7 @@ docs/                       PRD, decisões de arquitetura, diário de IA, tutori
 - [PRD – Documento de requisitos](docs/PRD.md)
 - [Decisões de arquitetura (ADRs)](docs/ADRs.md)
 - [Tutorial de uso](docs/TUTORIAL.md)
-
+- [Estrutura do Firestore (exemplo em JSON)](docs/estrutura-firestore.json)
 - [Diário de bordo de uso de IA](docs/DIARIO_IA.md)
 - [Protótipo navegável](docs/prototipo/index.html)
 

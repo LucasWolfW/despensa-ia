@@ -1,0 +1,54 @@
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, Alert, Pressable } from 'react-native';
+import { useAuth, authErrorMessage } from '../context/AuthContext';
+import { Button, Field, styles as ui } from '../components/ui';
+import { colors } from '../theme';
+
+export default function LoginScreen({ navigation }) {
+  const { login, resetPassword } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function onSubmit() {
+    if (!email.trim() || !password) { setError('Preencha e-mail e senha.'); return; }
+    setLoading(true); setError('');
+    try {
+      await login(email, password); // o navegador troca para as telas privadas sozinho
+    } catch (e) {
+      setError(authErrorMessage(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onForgot() {
+    if (!email.trim()) { setError('Digite seu e-mail para recuperar a senha.'); return; }
+    try {
+      await resetPassword(email);
+      Alert.alert('Pronto', 'Enviamos um link de redefinição para o seu e-mail.');
+    } catch (e) {
+      setError(authErrorMessage(e));
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView style={ui.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ padding: 24, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
+        <Text style={{ fontSize: 56, textAlign: 'center' }}>🥫</Text>
+        <Text style={[ui.h1, { textAlign: 'center' }]}>Despensa IA</Text>
+        <Text style={[ui.muted, { textAlign: 'center', marginBottom: 28 }]}>Menos desperdício, mais comida no prato.</Text>
+        <Field label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="voce@email.com" />
+        <Field label="Senha" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" placeholder="••••••" />
+        {error ? <Text style={{ color: colors.danger, marginBottom: 12 }}>{error}</Text> : null}
+        <Button title="Entrar" onPress={onSubmit} loading={loading} />
+        <Pressable onPress={onForgot} style={{ padding: 12 }}>
+          <Text style={{ color: colors.primary, textAlign: 'center' }}>Esqueci minha senha</Text>
+        </Pressable>
+        <View style={{ height: 8 }} />
+        <Button title="Criar conta" variant="outline" onPress={() => navigation.navigate('Register')} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

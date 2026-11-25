@@ -1,0 +1,86 @@
+{
+  "_comentario": "Exemplo da estrutura do Firestore após cadastrar alguns itens e salvar um plano (ver ADR-01).",
+  "users": {
+    "Xy7kP2aQ9sT1uV3w": {
+      "name": "Lucas Wiebbelling",
+      "email": "lucas@example.com",
+      "createdAt": "2026-11-20T22:14:05.120Z",
+      "items": {
+        "mhx1a2-k9d3f1": {
+          "name": "Leite integral",
+          "quantity": 2,
+          "unit": "L",
+          "location": "geladeira",
+          "category": "Laticínios",
+          "expiresAt": "2026-11-28",
+          "estimated": false,
+          "barcode": "7891000100103",
+          "source": "barcode",
+          "notes": "1 L",
+          "createdAt": "2026-11-20T22:20:11.502Z",
+          "updatedAt": "<serverTimestamp>"
+        },
+        "mhx1b7-p2r8s4": {
+          "name": "Patinho moído",
+          "quantity": 0.5,
+          "unit": "kg",
+          "location": "geladeira",
+          "category": "Carnes",
+          "expiresAt": "2026-11-23",
+          "estimated": true,
+          "barcode": null,
+          "source": "ia",
+          "notes": "",
+          "createdAt": "2026-11-21T19:02:44.001Z",
+          "updatedAt": "<serverTimestamp>"
+        },
+        "mhx1b7-q4t1v9": {
+          "name": "Alface crespa",
+          "quantity": 1,
+          "unit": "un",
+          "location": "geladeira",
+          "category": "Hortifruti",
+          "expiresAt": "2026-11-24",
+          "estimated": true,
+          "barcode": null,
+          "source": "ia",
+          "notes": "",
+          "createdAt": "2026-11-21T19:02:44.010Z",
+          "updatedAt": "<serverTimestamp>"
+        },
+        "mhx1c0-a8b2c6": {
+          "name": "Arroz branco",
+          "quantity": 5,
+          "unit": "kg",
+          "location": "armario",
+          "category": "Grãos e massas",
+          "expiresAt": "2027-06-30",
+          "estimated": false,
+          "barcode": null,
+          "source": "manual",
+          "notes": "",
+          "createdAt": "2026-11-21T19:10:00.000Z",
+          "updatedAt": "<serverTimestamp>"
+        }
+      },
+      "plans": {
+        "mhx2d4-z1y2x3": {
+          "title": "3 dias sem desperdício",
+          "source": "ia",
+          "createdAt": "2026-11-22T12:00:00.000Z",
+          "meals": [
+            {
+              "day": "Dia 1 – almoço",
+              "name": "Arroz com carne moída e salada",
+              "uses": ["Patinho moído", "Alface crespa", "Arroz branco"],
+              "missing": ["Tomate"],
+              "steps": ["Refogue a carne com sal.", "Cozinhe o arroz.", "Lave e corte a alface.", "Sirva tudo junto."],
+              "minutes": 35
+            }
+          ],
+          "tips": ["Congele a carne que não for usar em 2 dias."]
+        }
+      }
+    }
+  }
+}

@@ -53,7 +53,7 @@ export default function ProfileScreen() {
         )}
       </View>
 
-      <Text style={[ui.muted, { textAlign: 'center', marginTop: 24 }]}>Login e sincronização na nuvem chegam na Etapa 3.</Text>
+      <Button title="Sair" variant="danger" style={{ marginTop: 24 }} onPress={logout} />
       <Text style={[ui.muted, { textAlign: 'center', marginTop: 12, fontSize: 12 }]}>
         Despensa IA · dados de produtos: Open Food Facts (ODbL) · IA: Google Gemini
       </Text>

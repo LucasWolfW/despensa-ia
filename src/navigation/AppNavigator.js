@@ -8,6 +8,8 @@ import { PantryProvider } from '../context/PantryContext';
 import { Loading } from '../components/ui';
 import { colors } from '../theme';
 
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
 import PantryScreen from '../screens/PantryScreen';
 import AddScreen from '../screens/AddScreen';
 import PlanScreen from '../screens/PlanScreen';
@@ -40,7 +42,8 @@ function Tabs() {
   );
 }
 
-// Etapa 2: sem autenticação; Login/Cadastro entram na Etapa 3.
+// Telas privadas: só existem na árvore de navegação quando há usuário
+// autenticado. Sem sessão, não há rota para alcançá-las (ADR-05).
 function PrivateStack() {
   return (
     <PantryProvider>
@@ -56,12 +59,21 @@ function PrivateStack() {
   );
 }
 
+function PublicStack() {
+  return (
+    <Stack.Navigator screenOptions={headerStyle}>
+      <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Cadastro' }} />
+    </Stack.Navigator>
+  );
+}
+
 export default function AppNavigator() {
   const { user, initializing } = useAuth();
   if (initializing) return <Loading text="Abrindo…" />;
   return (
     <NavigationContainer>
-      <PrivateStack />
+      {user ? <PrivateStack key={user.uid} /> : <PublicStack />}
     </NavigationContainer>
   );
 }
