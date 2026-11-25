@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Despensa IA",
+    "slug": "despensa-ia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      [
+        "expo-camera",
+        { "cameraPermission": "O Despensa IA usa a câmera para ler códigos de barras e fotografar alimentos e notas fiscais." }
+      ],
+      "expo-notifications"
+    ],
+    "android": { "package": "br.edu.utfpr.despensaia" },
+    "ios": { "bundleIdentifier": "br.edu.utfpr.despensaia" }
+  }
+}

@@ -1,0 +1,87 @@
+import React, { useMemo, useState } from 'react';
+import { FlatList, RefreshControl, Text, View, Pressable } from 'react-native';
+import { usePantry } from '../context/PantryContext';
+import ItemCard from '../components/ItemCard';
+import { Banner, Button, Chips, EmptyState, ErrorState, Field, Loading, styles as ui } from '../components/ui';
+import { expiryStatus } from '../utils/dates';
+import { colors } from '../theme';
+
+const FILTERS = [
+  { key: 'all', label: 'Todos' },
+  { key: 'urgent', label: 'Vencendo' },
+  { key: 'expired', label: 'Vencidos' },
+  { key: 'geladeira', label: 'Geladeira' },
+  { key: 'freezer', label: 'Freezer' },
+  { key: 'armario', label: 'Armário' },
+];
+
+export default function PantryScreen({ navigation }) {
+  const { items, status, error, offline, refresh } = usePantry();
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const visible = useMemo(() => items.filter((i) => {
+    const st = expiryStatus(i.expiresAt).key;
+    if (search && !i.name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (filter === 'urgent') return ['today', 'soon'].includes(st);
+    if (filter === 'expired') return st === 'expired';
+    if (['geladeira', 'freezer', 'armario'].includes(filter)) return i.location === filter;
+    return true;
+  }), [items, filter, search]);
+
+  const urgentCount = items.filter((i) => ['today', 'soon'].includes(expiryStatus(i.expiresAt).key)).length;
+
+  async function onRefresh() {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  }
+
+  if (status === 'loading') return <Loading text="Carregando sua despensa…" />;
+  if (status === 'error') return <ErrorState text={error} onRetry={refresh} />;
+
+  return (
+    <View style={[ui.screen, { padding: 16 }]}>
+      {offline ? <Banner text="Você está offline. As alterações serão sincronizadas quando a conexão voltar." /> : null}
+      {urgentCount > 0 ? (
+        <Pressable onPress={() => navigation.navigate('Refeições')}>
+          <Banner tone="ok" text={`⏰ ${urgentCount} item(ns) vencendo nos próximos 3 dias. Toque para gerar um plano de refeições com eles.`} />
+        </Pressable>
+      ) : null}
+      <Field placeholder="Buscar alimento…" value={search} onChangeText={setSearch} style={{ marginBottom: 8 }} />
+      <Chips options={FILTERS} value={filter} onChange={setFilter} />
+      <FlatList
+        style={{ marginTop: 12 }}
+        data={visible}
+        keyExtractor={(i) => i.id}
+        renderItem={({ item }) => (
+          <ItemCard item={item} onPress={() => navigation.navigate('ItemDetail', { id: item.id })} />
+        )}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
+        contentContainerStyle={visible.length ? { paddingBottom: 90 } : { flexGrow: 1 }}
+        ListEmptyComponent={
+          items.length ? (
+            <EmptyState emoji="🔎" title="Nada encontrado" text="Nenhum item com esse filtro." />
+          ) : (
+            <EmptyState
+              title="Sua despensa está vazia"
+              text="Fotografe suas compras e a IA cadastra tudo para você."
+              action={<Button title="Adicionar alimentos" onPress={() => navigation.navigate('Adicionar')} />}
+            />
+          )
+        }
+      />
+      <Pressable
+        accessibilityLabel="Adicionar item"
+        onPress={() => navigation.navigate('ItemForm', {})}
+        style={{
+          position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: 30,
+          backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 4,
+        }}
+      >
+        <Text style={{ color: '#fff', fontSize: 30, marginTop: -2 }}>+</Text>
+      </Pressable>
+    </View>
+  );
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Despensa IA – Protótipo navegável</title>
+<style>
+:root{--g:#2e7d32;--gd:#1b5e20;--bg:#f5f7f4;--b:#dde3dc;--m:#6b7280;--r:#c62828;--o:#e65100;--y:#f9a825}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#e9ece8;color:#1c1c1c}
+header{padding:16px 20px;background:#fff;border-bottom:1px solid var(--b)}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--m);font-size:14px}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px}
+.screen{display:none;flex-direction:column;align-items:center}
+.screen:target,body.all .screen{display:flex}
+body:not(.all) .wrap:not(:has(.screen:target)) #login{display:flex}
+.cap{font-weight:700;margin-bottom:8px;font-size:14px}
+.phone{width:300px;height:620px;background:var(--bg);border:10px solid #111;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{background:var(--g);color:#fff;padding:14px 14px 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.top a{color:#fff;text-decoration:none;font-size:18px}
+.body{flex:1;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.tabs{display:flex;border-top:1px solid var(--b);background:#fff}.tabs a{flex:1;text-align:center;padding:8px 0;font-size:11px;color:var(--m);text-decoration:none}.tabs a.on{color:var(--g);font-weight:700}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:10px}
+a.card{color:inherit;text-decoration:none;display:block}
+.item{display:flex;align-items:center;gap:8px}.bar{width:5px;align-self:stretch;border-radius:3px}
+.item b{display:block;font-size:14px}.muted{color:var(--m);font-size:12px}.item .muted{display:block}
+.st{margin-left:auto;font-weight:700;font-size:11px;text-align:right}
+.btn{display:block;text-align:center;background:var(--g);color:#fff;border-radius:12px;padding:11px;font-weight:700;text-decoration:none}
+.btn.out{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.red{background:var(--r)}
+.inp{background:#fff;border:1px solid var(--b);border-radius:12px;padding:10px;color:var(--m)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{border:1px solid var(--b);border-radius:14px;padding:4px 9px;background:#fff;font-size:11px}.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.banner{background:#fff4d6;border-radius:10px;padding:8px;font-size:12px}.banner.ok{background:#e8f5e9}
+.fab{position:absolute;right:18px;bottom:62px;width:50px;height:50px;border-radius:25px;background:var(--g);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.cam{flex:1;background:linear-gradient(135deg,#333,#111);display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.hint{background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px;text-align:center;font-size:12px}
+.chk{width:20px;height:20px;border-radius:5px;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.chk.off{background:#fff;border:2px solid var(--g)}
+.row{display:flex;justify-content:space-between;padding:4px 0}
+nav.idx{max-width:900px;margin:0 auto;padding:0 20px;font-size:13px}nav.idx a{margin-right:10px;color:var(--gd)}
+@media print{header,nav.idx{display:none}.wrap{padding:0;gap:18px}.screen{break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>🥫 Despensa IA — protótipo navegável</h1><p>Clique nos botões e cartões para navegar pelo fluxo principal. <a href="?all" onclick="document.body.classList.add('all');return false">Ver todas as telas</a></p></header>
+<nav class="idx">Telas: <a href="#login">Login</a><a href="#cadastro">Cadastro</a><a href="#despensa">Despensa</a><a href="#detalhe">Detalhe</a><a href="#form">Formulário</a><a href="#adicionar">Adicionar</a><a href="#camera">Câmera</a><a href="#revisao">Revisão IA</a><a href="#refeicoes">Refeições</a><a href="#plano">Plano</a><a href="#perfil">Perfil</a></nav>
+<div class="wrap">
+
+<section class="screen" id="login"><div class="cap">1. Login</div><div class="phone"><div class="body" style="justify-content:center">
+<div style="text-align:center;font-size:52px">🥫</div><div style="text-align:center;font-size:22px;font-weight:800">Despensa IA</div><div class="muted" style="text-align:center;margin-bottom:14px">Menos desperdício, mais comida no prato.</div>
+<div class="inp">voce@email.com</div><div class="inp">••••••</div><a class="btn" href="#despensa">Entrar</a><div style="text-align:center;color:var(--g)">Esqueci minha senha</div><a class="btn out" href="#cadastro">Criar conta</a></div></div></section>
+
+<section class="screen" id="cadastro"><div class="cap">2. Cadastro</div><div class="phone"><div class="top"><a href="#login">←</a>Cadastro</div><div class="body">
+<b style="font-size:20px">Criar conta</b><div class="inp">Nome</div><div class="inp">E-mail</div><div class="inp">Senha</div><div class="inp">Confirmar senha</div><a class="btn" href="#despensa">Cadastrar</a></div></div></section>
+
+<section class="screen" id="despensa"><div class="cap">3. Minha despensa</div><div class="phone"><div class="top">Minha despensa</div><div class="body">
+<a class="banner ok" href="#refeicoes" style="color:inherit;text-decoration:none">⏰ 2 itens vencendo nos próximos 3 dias. Toque para gerar um plano de refeições.</a>
+<div class="inp">Buscar alimento…</div>
+<div class="chips"><span class="chip on">Todos</span><span class="chip">Vencendo</span><span class="chip">Vencidos</span><span class="chip">Geladeira</span><span class="chip">Freezer</span></div>
+<a class="card item" href="#detalhe"><span class="bar" style="background:var(--r)"></span><span><b>Iogurte natural</b><span class="muted">1 un · Geladeira</span></span><span class="st" style="color:var(--r)">Venceu há 1 dia</span></a>
+<a class="card item" href="#detalhe"><span class="bar" style="background:var(--o)"></span><span><b>Patinho moído</b><span class="muted">0,5 kg · Geladeira</span></span><span class="st" style="color:var(--o)">Vence hoje</span></a>
+<a class="card item" href="#detalhe"><span class="bar" style="background:var(--y)"></span><span><b>Alface crespa</b><span class="muted">1 un · Geladeira</span></span><span class="st" style="color:#b7791f">Vence em 2 dias</span></a>
+<a class="card item" href="#detalhe"><span class="bar" style="background:var(--g)"></span><span><b>Leite integral</b><span class="muted">2 L · Geladeira</span></span><span class="st" style="color:var(--g)">Vence em 5 dias</span></a>
+</div><a class="fab" href="#form">+</a>
+<div class="tabs"><a class="on" href="#despensa">🥫<br>Despensa</a><a href="#adicionar">➕<br>Adicionar</a><a href="#refeicoes">🍳<br>Refeições</a><a href="#perfil">👤<br>Perfil</a></div></div></section>
+
+<section class="screen" id="detalhe"><div class="cap">4. Detalhe do item</div><div class="phone"><div class="top"><a href="#despensa">←</a>Patinho moído</div><div class="body">
+<div class="card" style="border-left:6px solid var(--o)"><b style="font-size:19px">Patinho moído</b><div style="color:var(--o);font-weight:700">Vence hoje</div>
+<div class="row"><span class="muted">Quantidade</span><b>0,5 kg</b></div><div class="row"><span class="muted">Validade</span><b>25/11/2026 (estimada)</b></div><div class="row"><span class="muted">Local</span><b>Geladeira</b></div><div class="row"><span class="muted">Cadastrado por</span><b>IA (foto)</b></div></div>
+<a class="btn" href="#despensa">Consumi 1 kg</a><a class="btn out" href="#despensa">Consumi tudo</a><a class="btn out" href="#form">Editar</a><a class="btn red" href="#despensa">Excluir</a></div></div></section>
+
+<section class="screen" id="form"><div class="cap">5. Novo / editar item</div><div class="phone"><div class="top"><a href="#despensa">←</a>Novo item</div><div class="body">
+<div class="muted">Nome</div><div class="inp">Leite integral</div><div class="muted">Quantidade</div><div class="inp">2</div>
+<div class="chips"><span class="chip">un</span><span class="chip">kg</span><span class="chip on">L</span><span class="chip">ml</span></div>
+<div class="muted">Onde está guardado</div><div class="chips"><span class="chip on">Geladeira</span><span class="chip">Freezer</span><span class="chip">Armário</span></div>
+<div class="muted">Validade (dd/mm/aaaa)</div><div class="inp">30/11/2026</div><div class="muted">Categoria</div><div class="chips"><span class="chip on">Laticínios</span><span class="chip">Carnes</span><span class="chip">Hortifruti</span></div>
+<a class="btn" href="#despensa">Salvar</a></div></div></section>
+
+<section class="screen" id="adicionar"><div class="cap">6. Adicionar</div><div class="phone"><div class="top">Adicionar</div><div class="body">
+<b>Como você quer adicionar?</b>
+<a class="card item" href="#camera"><span style="font-size:28px">📸</span><span><b>Foto das compras (IA)</b><span class="muted">A IA identifica os itens e estima a validade.</span></span></a>
+<a class="card item" href="#camera"><span style="font-size:28px">🏷️</span><span><b>Código de barras</b><span class="muted">Busca no Open Food Facts.</span></span></a>
+<a class="card item" href="#form"><span style="font-size:28px">✍️</span><span><b>Manual</b><span class="muted">Nome, quantidade e validade.</span></span></a>
+<div class="card"><b>🗣️ Escreva do seu jeito (IA)</b><div class="inp" style="margin:6px 0">2 leites, meio kg de patinho, 1 alface…</div><a class="btn" href="#revisao">Interpretar com IA</a></div>
+</div><div class="tabs"><a href="#despensa">🥫<br>Despensa</a><a class="on" href="#adicionar">➕<br>Adicionar</a><a href="#refeicoes">🍳<br>Refeições</a><a href="#perfil">👤<br>Perfil</a></div></div></section>
+
+<section class="screen" id="camera"><div class="cap">7. Câmera</div><div class="phone"><div class="top"><a href="#adicionar">←</a>Câmera</div><div class="cam">
+<div class="hint">Enquadre as compras, a prateleira ou a nota fiscal</div><div style="font-size:70px;text-align:center">🛍️🥛🥬</div><a class="btn" href="#revisao">Fotografar</a></div></div></section>
+
+<section class="screen" id="revisao"><div class="cap">8. Revisar itens da IA</div><div class="phone"><div class="top"><a href="#camera">←</a>Revisar itens</div><div class="body">
+<b>Encontrei 4 itens. Revise antes de salvar:</b>
+<div class="card item"><span class="chk">✓</span><span><b>Leite integral</b><span class="muted">2 L · Geladeira · vence 30/11 </span></span></div>
+<div class="card item"><span class="chk">✓</span><span><b>Patinho moído</b><span class="muted">0,5 kg · Geladeira · 27/11 (estimado)</span></span></div>
+<div class="card item"><span class="chk">✓</span><span><b>Alface crespa</b><span class="muted">1 un · Geladeira · 29/11 (estimado)</span></span></div>
+<div class="card item" style="opacity:.5"><span class="chk off"></span><span><b>Sacola plástica</b><span class="muted">desmarcado pelo usuário</span></span></div>
+<div class="muted">Validades "estimadas" foram sugeridas pela IA.</div><a class="btn" href="#despensa">Salvar 3 itens</a></div></div></section>
+
+<section class="screen" id="refeicoes"><div class="cap">9. Refeições</div><div class="phone"><div class="top">Refeições</div><div class="body">
+<div class="card"><b>🍳 Plano anti-desperdício</b><div class="muted">A IA monta refeições usando primeiro o que vence antes. Hoje você tem 2 itens vencendo.</div>
+<div class="muted" style="margin-top:6px">Quantos dias?</div><div class="chips"><span class="chip">1</span><span class="chip on">3</span><span class="chip">5</span><span class="chip">7</span></div>
+<div class="inp" style="margin:6px 0">Preferências: rápido, sem lactose…</div><a class="btn" href="#plano">Gerar plano com IA</a></div>
+<b>Planos salvos</b><a class="card" href="#plano"><b>3 dias sem desperdício</b><div class="muted">3 refeições · 22/11/2026</div></a>
+</div><div class="tabs"><a href="#despensa">🥫<br>Despensa</a><a href="#adicionar">➕<br>Adicionar</a><a class="on" href="#refeicoes">🍳<br>Refeições</a><a href="#perfil">👤<br>Perfil</a></div></div></section>
+
+<section class="screen" id="plano"><div class="cap">10. Plano de refeições</div><div class="phone"><div class="top"><a href="#refeicoes">←</a>Plano de refeições</div><div class="body">
+<b style="font-size:18px">3 dias sem desperdício</b>
+<div class="card"><div style="color:var(--g);font-weight:700">Dia 1 · 35 min</div><b>Arroz com carne moída e salada</b><div class="muted">Usa: Patinho moído, Alface, Arroz</div><div style="color:var(--r);font-size:12px">Falta comprar: Tomate</div><div>1. Refogue a carne…<br>2. Cozinhe o arroz…</div></div>
+<div class="card"><div style="color:var(--g);font-weight:700">Dia 2 · 15 min</div><b>Vitamina de leite e banana</b><div class="muted">Usa: Leite integral, Banana</div></div>
+<a class="btn" href="#refeicoes">Salvar plano</a></div></div></section>
+
+<section class="screen" id="perfil"><div class="cap">11. Perfil</div><div class="phone"><div class="top">Perfil</div><div class="body">
+<div class="card"><b>👤 Lucas</b><div class="muted">lucas@email.com</div></div>
+<div class="card" style="display:flex;justify-content:space-around;text-align:center"><span><b style="font-size:20px">12</b><br><span class="muted">itens</span></span><span><b style="font-size:20px">2</b><br><span class="muted">vencendo</span></span><span><b style="font-size:20px">1</b><br><span class="muted">vencidos</span></span></div>
+<div class="card"><b>🔔 Lembretes de validade</b><div class="banner ok" style="margin-top:6px">Ativados: aviso às 9h do dia anterior ao vencimento.</div></div>
+<a class="btn red" href="#login">Sair</a></div>
+<div class="tabs"><a href="#despensa">🥫<br>Despensa</a><a href="#adicionar">➕<br>Adicionar</a><a href="#refeicoes">🍳<br>Refeições</a><a class="on" href="#perfil">👤<br>Perfil</a></div></div></section>
+
+</div>
+<script>if(location.search.includes('all'))document.body.classList.add('all');</script>
+</body></html>
