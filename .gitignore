@@ -7,3 +7,4 @@ web-build/
 # variáveis de ambiente com chaves — NUNCA versionar
 .env
 .env.local
+conta-teste.local.txt

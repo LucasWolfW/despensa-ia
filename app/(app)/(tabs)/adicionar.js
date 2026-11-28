@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Field, styles as ui } from '../components/ui';
-import { colors } from '../theme';
+import { Button, Field, styles as ui } from '../../../src/components/ui';
+import { colors } from '../../../src/theme';
+import { guardar } from '../../../src/services/handoff';
+import { useRouter } from 'expo-router';
 
 function Option({ emoji, title, text, onPress }) {
   return (
@@ -15,7 +17,8 @@ function Option({ emoji, title, text, onPress }) {
   );
 }
 
-export default function AddScreen({ navigation }) {
+export default function AddScreen() {
+  const router = useRouter();
   const [text, setText] = useState('');
   return (
     <KeyboardAvoidingView style={ui.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -25,19 +28,19 @@ export default function AddScreen({ navigation }) {
           emoji="📸"
           title="Foto das compras (IA)"
           text="Fotografe as sacolas, a prateleira ou a nota fiscal. A IA identifica os itens e estima a validade."
-          onPress={() => navigation.navigate('Scan', { mode: 'photo' })}
+          onPress={() => router.push({ pathname: '/camera', params: { modo: 'foto' } })}
         />
         <Option
           emoji="🏷️"
           title="Código de barras"
           text="Leia o código do produto e busque os dados no Open Food Facts."
-          onPress={() => navigation.navigate('Scan', { mode: 'barcode' })}
+          onPress={() => router.push({ pathname: '/camera', params: { modo: 'codigo' } })}
         />
         <Option
           emoji="✍️"
           title="Manual"
           text="Preencha nome, quantidade e validade."
-          onPress={() => navigation.navigate('ItemForm', {})}
+          onPress={() => router.push('/item/form')}
         />
         <View style={[ui.card, { marginTop: 4 }]}>
           <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 8 }}>🗣️ Escreva do seu jeito (IA)</Text>
@@ -51,7 +54,7 @@ export default function AddScreen({ navigation }) {
           <Button
             title="Interpretar com IA"
             disabled={!text.trim()}
-            onPress={() => { navigation.navigate('AiReview', { text: text.trim() }); setText(''); }}
+            onPress={() => { router.push({ pathname: '/revisao', params: { chave: guardar({ text: text.trim() }) } }); setText(''); }}
           />
         </View>
       </ScrollView>

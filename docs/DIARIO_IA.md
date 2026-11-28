@@ -16,8 +16,10 @@ Ferramentas usadas: **Claude (Anthropic)**, como assistente de produto, arquitet
 | 8 | 25/11/2026 | Plano de refeições. | Prompt com a despensa ordenada por validade e saída em JSON. | Sim. | Acrescentado o filtro que descarta "ingredientes" que não existem na despensa (alucinação) e o plano de fallback sem IA. |
 | 9 | 25/11/2026 | Proteger telas privadas. | Verificar `user` em cada tela. | Não. | Trocado por duas árvores de navegação (pública/privada), mais seguro (ADR-05). |
 | 10 | 25/11/2026 | Gerar as telas, a navegação e os estados de carregamento/vazio/erro. | Componentes `Loading`, `EmptyState`, `ErrorState`, `Banner`. | Sim. | — |
-| 11 | ✏️ | Teste no celular com Expo Go. | ✏️ | ✏️ | ✏️ (anotar aqui problemas encontrados no aparelho e o que foi corrigido) |
-| 12 | ✏️ | Teste da IA com fotos reais (compras, nota fiscal). | ✏️ | ✏️ | ✏️ (anotar acertos/erros da IA e ajustes no prompt) |
+| 11 | 26/11/2026 | Comparar o projeto com os exemplos do professor (repositório da disciplina) e alinhar. | Atualização do Expo SDK 54 para 57 e migração de React Navigation para Expo Router, com `Stack.Protected` como nas aulas. | Sim. | Mantido o Gemini (o enunciado recomenda) em vez do OpenRouter do exemplo, e mantidas as chaves do Firebase no `.env` em vez de fixas no código. Para a foto, que não cabe num parâmetro de URL, criado `handoff.js` (ADR-06). |
+| 12 | 26/11/2026 | Teste no simulador com Firebase e Gemini reais. | A IA respondia HTTP 404: o Google desativou o `gemini-2.5-flash` para contas novas. | Troca para `gemini-3.8-flash`. | O fallback sem IA funcionou como planejado (a lista foi separada por vírgulas). Também escondemos o código HTTP da mensagem ao usuário, como no exemplo da disciplina. |
+| 13 | ✏️ | Teste no celular com Expo Go. | ✏️ | ✏️ | ✏️ (anotar aqui problemas encontrados no aparelho e o que foi corrigido) |
+| 14 | ✏️ | Teste da IA com fotos reais (compras, nota fiscal). | ✏️ | ✏️ | ✏️ (anotar acertos/erros da IA e ajustes no prompt) |
 
 ## Uso do Gemini dentro do app
 

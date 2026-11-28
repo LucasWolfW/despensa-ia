@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useAuth } from '../context/AuthContext';
-import { usePantry } from '../context/PantryContext';
-import { generatePlan, fallbackPlan, AiError } from '../services/gemini';
-import { listPlans } from '../services/pantryRepository';
-import { Button, Chips, EmptyState, Field, Loading, styles as ui } from '../components/ui';
-import { expiryStatus } from '../utils/dates';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { guardar } from '../../../src/services/handoff';
+import { useAuth } from '../../../src/context/AuthContext';
+import { usePantry } from '../../../src/context/PantryContext';
+import { generatePlan, fallbackPlan, AiError } from '../../../src/services/gemini';
+import { listPlans } from '../../../src/services/pantryRepository';
+import { Button, Chips, EmptyState, Field, Loading, styles as ui } from '../../../src/components/ui';
+import { expiryStatus } from '../../../src/utils/dates';
 
-export default function PlanScreen({ navigation }) {
+export default function PlanScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const { items } = usePantry();
   const [days, setDays] = useState('3');
@@ -43,7 +45,7 @@ export default function PlanScreen({ navigation }) {
     } finally {
       setGenerating(false);
     }
-    navigation.navigate('PlanDetail', { plan, aiError, unsaved: true });
+    router.push({ pathname: '/plano', params: { chave: guardar({ plan, aiError, unsaved: true }) } });
   }
 
   return (
@@ -73,7 +75,7 @@ export default function PlanScreen({ navigation }) {
           contentContainerStyle={!plans.length ? { flexGrow: 1 } : undefined}
           ListEmptyComponent={<EmptyState emoji="📒" title={plansError || 'Nenhum plano salvo ainda'} text={plansError ? '' : 'Gere um plano e toque em Salvar.'} />}
           renderItem={({ item }) => (
-            <Pressable onPress={() => navigation.navigate('PlanDetail', { plan: item })} style={[ui.card, { marginBottom: 8 }]}>
+            <Pressable onPress={() => router.push({ pathname: '/plano', params: { chave: guardar({ plan: item }) } })} style={[ui.card, { marginBottom: 8 }]}>
               <Text style={{ fontWeight: '700' }}>{item.title}</Text>
               <Text style={ui.muted}>{item.meals?.length || 0} refeição(ões) · {new Date(item.createdAt).toLocaleDateString('pt-BR')}</Text>
             </Pressable>

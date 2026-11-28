@@ -2,13 +2,17 @@ import React, { useRef, useState } from 'react';
 import { Linking, Text, View, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Button, Loading, styles as ui } from '../components/ui';
-import { fetchProductByBarcode } from '../services/openFoodFacts';
-import { addDays, todayISO } from '../utils/dates';
+import { Button, Loading, styles as ui } from '../../src/components/ui';
+import { fetchProductByBarcode } from '../../src/services/openFoodFacts';
+import { addDays, todayISO } from '../../src/utils/dates';
+import { guardar } from '../../src/services/handoff';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
-// RECURSO NATIVO: câmera. Dois modos: 'barcode' (lê EAN) e 'photo' (envia à IA).
-export default function ScanScreen({ route, navigation }) {
-  const { mode = 'photo' } = route.params || {};
+// RECURSO NATIVO: câmera. Dois modos: 'codigo' (lê EAN) e 'foto' (envia à IA).
+export default function ScanScreen() {
+  const { modo } = useLocalSearchParams();
+  const mode = modo === 'codigo' ? 'barcode' : 'photo';
+  const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +39,7 @@ export default function ScanScreen({ route, navigation }) {
         ) : (
           <Button title="Abrir configurações" onPress={() => Linking.openSettings()} />
         )}
-        <Button title="Cadastrar manualmente" variant="outline" style={{ marginTop: 10 }} onPress={() => navigation.replace('ItemForm', {})} />
+        <Button title="Cadastrar manualmente" variant="outline" style={{ marginTop: 10 }} onPress={() => router.replace('/item/form')} />
       </View>
     );
   }
@@ -46,15 +50,16 @@ export default function ScanScreen({ route, navigation }) {
     setBusy(true); setMessage('Buscando produto…');
     try {
       const product = await fetchProductByBarcode(data);
-      navigation.replace('ItemForm', {
-        prefill: {
+      router.replace({
+        pathname: '/item/form',
+        params: { chave: guardar({
           name: product?.name || '',
           category: product?.category || 'Outros',
           barcode: data,
           source: 'barcode',
           expiresAt: addDays(todayISO(), 30),
           notes: product ? product.packageQuantity : 'Produto não encontrado no Open Food Facts.',
-        },
+        }) },
       });
     } catch (e) {
       setMessage(`${e.message} Você pode tentar de novo ou preencher manualmente.`);
@@ -74,7 +79,7 @@ export default function ScanScreen({ route, navigation }) {
         [{ resize: { width: 1024 } }],
         { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG, base64: true },
       );
-      navigation.replace('AiReview', { imageBase64: small.base64, imageUri: small.uri });
+      router.replace({ pathname: '/revisao', params: { chave: guardar({ imageBase64: small.base64, imageUri: small.uri }) } });
     } catch {
       setMessage('Não foi possível capturar a foto. Tente novamente.');
       setBusy(false);

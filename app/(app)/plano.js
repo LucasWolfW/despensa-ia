@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
-import { useAuth } from '../context/AuthContext';
-import { savePlan, deletePlan } from '../services/pantryRepository';
-import { Banner, Button, styles as ui } from '../components/ui';
-import { colors } from '../theme';
+import { useAuth } from '../../src/context/AuthContext';
+import { savePlan, deletePlan } from '../../src/services/pantryRepository';
+import { Banner, Button, EmptyState, styles as ui } from '../../src/components/ui';
+import { colors } from '../../src/theme';
+import { pegar } from '../../src/services/handoff';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
-export default function PlanDetailScreen({ route, navigation }) {
-  const { plan, aiError, unsaved } = route.params;
+export default function PlanDetailScreen() {
+  const { chave } = useLocalSearchParams();
+  const { plan, aiError, unsaved } = pegar(chave) || {};
+  const router = useRouter();
   const { user } = useAuth();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(!unsaved);
@@ -29,11 +33,14 @@ export default function PlanDetailScreen({ route, navigation }) {
       {
         text: 'Excluir', style: 'destructive',
         onPress: async () => {
-          try { await deletePlan(user.uid, plan.id); navigation.goBack(); } catch { Alert.alert('Erro', 'Não foi possível excluir.'); }
+          try { await deletePlan(user.uid, plan.id); router.back(); } catch { Alert.alert('Erro', 'Não foi possível excluir.'); }
         },
       },
     ]);
   }
+
+  // O plano vem da memória (handoff). Se o app foi recarregado, ele não está mais lá.
+  if (!plan) return <EmptyState emoji="📒" title="Plano não encontrado" text="Volte e abra o plano de novo." />;
 
   return (
     <ScrollView style={ui.screen} contentContainerStyle={{ padding: 16 }}>

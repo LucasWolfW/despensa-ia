@@ -1,15 +1,20 @@
 import React, { useLayoutEffect, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { pegar } from '../../../src/services/handoff';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
-import { usePantry } from '../context/PantryContext';
-import { Button, Chips, Field, styles as ui } from '../components/ui';
-import { CATEGORIES, LOCATIONS, UNITS, sanitizeItem } from '../utils/items';
-import { addDays, brToISO, isoToBR, todayISO } from '../utils/dates';
-import { colors } from '../theme';
+import { usePantry } from '../../../src/context/PantryContext';
+import { Button, Chips, Field, styles as ui } from '../../../src/components/ui';
+import { CATEGORIES, LOCATIONS, UNITS, sanitizeItem } from '../../../src/utils/items';
+import { addDays, brToISO, isoToBR, todayISO } from '../../../src/utils/dates';
+import { colors } from '../../../src/theme';
 
 // Usada para CRIAR (sem id), EDITAR (params.id) e para completar um item
-// vindo do código de barras (params.prefill).
-export default function ItemFormScreen({ route, navigation }) {
-  const { id, prefill } = route.params || {};
+// vindo do código de barras (params.chave, ver src/services/handoff.js).
+export default function ItemFormScreen() {
+  const { id, chave } = useLocalSearchParams();
+  const prefill = pegar(chave);
+  const router = useRouter();
+  const navigation = useNavigation();
   const { getItem, saveItem } = usePantry();
   const existing = id ? getItem(id) : null;
   const base = existing || prefill || {};
@@ -44,7 +49,7 @@ export default function ItemFormScreen({ route, navigation }) {
     setSaving(true); setSaveError('');
     try {
       await saveItem({ ...item, id: existing?.id, createdAt: existing?.createdAt, estimated: false });
-      navigation.goBack();
+      router.back();
     } catch {
       setSaveError('Não foi possível salvar. Tente novamente.');
     } finally {

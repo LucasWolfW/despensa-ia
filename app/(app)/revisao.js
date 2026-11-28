@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Image, Pressable, Text, View } from 'react-native';
-import { usePantry } from '../context/PantryContext';
-import { extractItems, naiveParse, AiError } from '../services/gemini';
-import { Banner, Button, EmptyState, Loading, styles as ui } from '../components/ui';
-import { isoToBR } from '../utils/dates';
-import { LOCATIONS } from '../utils/items';
-import { colors } from '../theme';
+import { usePantry } from '../../src/context/PantryContext';
+import { extractItems, naiveParse, AiError } from '../../src/services/gemini';
+import { Banner, Button, EmptyState, Loading, styles as ui } from '../../src/components/ui';
+import { isoToBR } from '../../src/utils/dates';
+import { LOCATIONS } from '../../src/utils/items';
+import { colors } from '../../src/theme';
+import { pegar } from '../../src/services/handoff';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 // A IA PROPÕE, o usuário DECIDE: nada é salvo sem revisão (ver ADR-03).
-export default function AiReviewScreen({ route, navigation }) {
-  const { imageBase64, imageUri, text } = route.params || {};
+export default function AiReviewScreen() {
+  const { chave } = useLocalSearchParams();
+  const { imageBase64, imageUri, text } = pegar(chave) || {};
+  const router = useRouter();
   const { saveMany } = usePantry();
   const [state, setState] = useState('loading'); // loading | ready | error
   const [items, setItems] = useState([]);
@@ -48,7 +52,7 @@ export default function AiReviewScreen({ route, navigation }) {
     setSaving(true);
     try {
       await saveMany(chosen);
-      navigation.navigate('Tabs', { screen: 'Despensa' });
+      router.dismissTo('/');
     } finally {
       setSaving(false);
     }
@@ -64,7 +68,7 @@ export default function AiReviewScreen({ route, navigation }) {
         action={(
           <View style={{ gap: 10, alignSelf: 'stretch' }}>
             <Button title="Tentar novamente" onPress={run} />
-            <Button title="Cadastrar manualmente" variant="outline" onPress={() => navigation.replace('ItemForm', {})} />
+            <Button title="Cadastrar manualmente" variant="outline" onPress={() => router.replace('/item/form')} />
           </View>
         )}
       />

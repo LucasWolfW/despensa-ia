@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useAuth } from '../context/AuthContext';
-import { usePantry } from '../context/PantryContext';
-import { getPermissionStatus, requestPermission, rescheduleExpiryReminders } from '../services/notifications';
-import { Banner, Button, styles as ui } from '../components/ui';
-import { expiryStatus } from '../utils/dates';
+import { useFocusEffect } from 'expo-router';
+import { useAuth } from '../../../src/context/AuthContext';
+import { usePantry } from '../../../src/context/PantryContext';
+import { getPermissionStatus, requestPermission, rescheduleExpiryReminders } from '../../../src/services/notifications';
+import { Banner, Button, styles as ui } from '../../../src/components/ui';
+import { expiryStatus } from '../../../src/utils/dates';
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();

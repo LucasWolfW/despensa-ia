@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, View, Pressable } from 'react-native';
-import { usePantry } from '../context/PantryContext';
-import ItemCard from '../components/ItemCard';
-import { Banner, Button, Chips, EmptyState, ErrorState, Field, Loading, styles as ui } from '../components/ui';
-import { expiryStatus } from '../utils/dates';
-import { colors } from '../theme';
+import { usePantry } from '../../../src/context/PantryContext';
+import ItemCard from '../../../src/components/ItemCard';
+import { Banner, Button, Chips, EmptyState, ErrorState, Field, Loading, styles as ui } from '../../../src/components/ui';
+import { expiryStatus } from '../../../src/utils/dates';
+import { colors } from '../../../src/theme';
+import { useRouter } from 'expo-router';
 
 const FILTERS = [
   { key: 'all', label: 'Todos' },
@@ -15,7 +16,8 @@ const FILTERS = [
   { key: 'armario', label: 'Armário' },
 ];
 
-export default function PantryScreen({ navigation }) {
+export default function PantryScreen() {
+  const router = useRouter();
   const { items, status, error, offline, refresh } = usePantry();
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -45,7 +47,7 @@ export default function PantryScreen({ navigation }) {
     <View style={[ui.screen, { padding: 16 }]}>
       {offline ? <Banner text="Você está offline. As alterações serão sincronizadas quando a conexão voltar." /> : null}
       {urgentCount > 0 ? (
-        <Pressable onPress={() => navigation.navigate('Refeições')}>
+        <Pressable onPress={() => router.push('/refeicoes')}>
           <Banner tone="ok" text={`⏰ ${urgentCount} item(ns) vencendo nos próximos 3 dias. Toque para gerar um plano de refeições com eles.`} />
         </Pressable>
       ) : null}
@@ -56,7 +58,7 @@ export default function PantryScreen({ navigation }) {
         data={visible}
         keyExtractor={(i) => i.id}
         renderItem={({ item }) => (
-          <ItemCard item={item} onPress={() => navigation.navigate('ItemDetail', { id: item.id })} />
+          <ItemCard item={item} onPress={() => router.push(`/item/${item.id}`)} />
         )}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
         contentContainerStyle={visible.length ? { paddingBottom: 90 } : { flexGrow: 1 }}
@@ -67,14 +69,14 @@ export default function PantryScreen({ navigation }) {
             <EmptyState
               title="Sua despensa está vazia"
               text="Fotografe suas compras e a IA cadastra tudo para você."
-              action={<Button title="Adicionar alimentos" onPress={() => navigation.navigate('Adicionar')} />}
+              action={<Button title="Adicionar alimentos" onPress={() => router.push('/adicionar')} />}
             />
           )
         }
       />
       <Pressable
         accessibilityLabel="Adicionar item"
-        onPress={() => navigation.navigate('ItemForm', {})}
+        onPress={() => router.push('/item/form')}
         style={{
           position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: 30,
           backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 4,

@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Alert, ScrollView, Text, View } from 'react-native';
-import { usePantry } from '../context/PantryContext';
-import { Button, EmptyState, styles as ui } from '../components/ui';
-import { expiryStatus, isoToBR } from '../utils/dates';
-import { LOCATIONS } from '../utils/items';
+import { usePantry } from '../../../src/context/PantryContext';
+import { Button, EmptyState, styles as ui } from '../../../src/components/ui';
+import { expiryStatus, isoToBR } from '../../../src/utils/dates';
+import { LOCATIONS } from '../../../src/utils/items';
 
 function Row({ label, value }) {
   return (
@@ -14,8 +15,10 @@ function Row({ label, value }) {
   );
 }
 
-export default function ItemDetailScreen({ route, navigation }) {
-  const { id } = route.params; // parâmetro recebido da lista
+export default function ItemDetailScreen() {
+  const { id } = useLocalSearchParams(); // parâmetro da rota /item/[id]
+  const router = useRouter();
+  const navigation = useNavigation();
   const { getItem, saveItem, deleteItem } = usePantry();
   const item = getItem(id);
   const [busy, setBusy] = useState(false);
@@ -35,7 +38,7 @@ export default function ItemDetailScreen({ route, navigation }) {
       const q = Math.max(0, +(item.quantity - amount).toFixed(3));
       if (q === 0) {
         await deleteItem(item.id);
-        navigation.goBack();
+        router.back();
       } else {
         await saveItem({ ...item, quantity: q });
       }
@@ -49,7 +52,7 @@ export default function ItemDetailScreen({ route, navigation }) {
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Excluir', style: 'destructive',
-        onPress: async () => { await deleteItem(item.id); navigation.goBack(); },
+        onPress: async () => { await deleteItem(item.id); router.back(); },
       },
     ]);
   }
@@ -71,7 +74,7 @@ export default function ItemDetailScreen({ route, navigation }) {
       <View style={{ gap: 10, marginTop: 16 }}>
         <Button title={`Consumi 1 ${item.unit}`} onPress={() => consume(1)} loading={busy} />
         <Button title="Consumi tudo" variant="outline" onPress={() => consume(item.quantity)} disabled={busy} />
-        <Button title="Editar" variant="outline" onPress={() => navigation.navigate('ItemForm', { id: item.id })} />
+        <Button title="Editar" variant="outline" onPress={() => router.push({ pathname: '/item/form', params: { id: item.id } })} />
         <Button title="Excluir" variant="danger" onPress={confirmDelete} />
       </View>
     </ScrollView>

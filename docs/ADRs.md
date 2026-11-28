@@ -50,7 +50,7 @@ A validade é guardada como **string ISO `AAAA-MM-DD`**, e não como Timestamp.
 
 **Contexto.** O enunciado exige uma funcionalidade de LLM útil dentro do fluxo e que continue utilizável quando a API falhar. Digitar item por item é o principal motivo de abandono de apps de despensa.
 
-**Decisão.** Usar o **Gemini (`gemini-2.5-flash`)** via REST com:
+**Decisão.** Usar o **Gemini (`gemini-3.8-flash`)** via REST com:
 
 - `responseMimeType: application/json` + `responseSchema` (enums de unidade, local e categoria);
 - validação campo a campo no app (`sanitizeItem`), descartando itens inválidos e limitando os valores;
@@ -90,7 +90,7 @@ A imagem é redimensionada para 1024 px e enviada só para a IA. **Ela não é a
 
 **Contexto.** Telas privadas não podem ser alcançáveis sem login, e um usuário não pode ler dados de outro.
 
-**Decisão.** No cliente, o `AppNavigator` renderiza **duas árvores de navegação diferentes**: sem usuário só existem Login e Cadastro. As rotas privadas não estão registradas, então não há como navegar até elas. No servidor, as **regras do Firestore** (`firestore.rules`) liberam `users/{uid}/**` apenas para `request.auth.uid == uid`, validam o formato dos itens e negam todo o resto.
+**Decisão.** No cliente, o layout raiz (`app/_layout.js`) usa `Stack.Protected` do Expo Router: com `guard` falso, a rota deixa de existir. Sem usuário só existem `login` e `cadastro`; o grupo `(app)` não está registrado, então não há como chegar a ele nem digitando o endereço (`/item/abc`). No servidor, as **regras do Firestore** (`firestore.rules`) liberam `users/{uid}/**` apenas para `request.auth.uid == uid`, validam o formato dos itens e negam todo o resto.
 
 **Alternativas consideradas.** *Checar `user` dentro de cada tela e redirecionar:* frágil, porque basta esquecer em uma tela, e causa um "flash" do conteúdo privado.
 
@@ -98,10 +98,12 @@ A imagem é redimensionada para 1024 px e enviada só para a IA. **Ela não é a
 
 ---
 
-## ADR-06 – Navegação: React Navigation (stack + tabs) em vez de Expo Router
+## ADR-06 – Navegação: Expo Router (revisado na Etapa 3)
 
-**Decisão.** Usamos React Navigation 7 com Native Stack + Bottom Tabs.
+**Contexto.** Nas Etapas 2 e 3 o app usava React Navigation 7 (Native Stack + Bottom Tabs) no Expo SDK 54. Os exemplos da disciplina usam Expo Router no SDK 57, e o enunciado exige que o app rode no Expo Go do celular, que só abre projetos da versão atual do SDK.
 
-**Alternativas.** Expo Router, com rotas baseadas em arquivos.
+**Decisão.** Atualizamos para o Expo SDK 57 e migramos para o Expo Router, seguindo a estrutura das aulas práticas: `app/_layout.js` com `Stack.Protected`, grupo `(app)` para as telas privadas e grupo `(tabs)` para as abas.
 
-**Consequências.** É o que foi visto em aula, e a troca de árvores pública/privada fica explícita em um único arquivo. Perdemos deep links automáticos, que não são necessários aqui.
+**Alternativas.** *Manter React Navigation:* o enunciado aceita, mas o código ficaria diferente do visto em aula e o SDK 54 não abre no Expo Go atual.
+
+**Consequências.** Rotas baseadas em arquivos e deep links automáticos. Os parâmetros de rota viram texto na URL, então a foto em base64 e o plano inteiro não cabem neles: esses objetos passam por `src/services/handoff.js` (memória), e a rota recebe só uma chave. Se o app for recarregado nessas telas, elas mostram "não encontrado".

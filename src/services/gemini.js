@@ -36,7 +36,13 @@ async function callGemini(parts, responseSchema, { timeoutMs = 25000 } = {}) {
       }),
     });
     if (res.status === 429) throw new AiError('Limite de uso da IA atingido. Tente em instantes.');
-    if (!res.ok) throw new AiError(`A IA está indisponível (HTTP ${res.status}).`);
+    if (res.status === 408 || res.status >= 500) throw new AiError('O serviço de IA está instável agora. Tente de novo.');
+    if (!res.ok) {
+      // 400, 401, 403 e 404 são problema de configuração (chave inválida, modelo
+      // desativado). Quem usa o app não tem o que fazer: o detalhe vai para o log.
+      console.warn(`Gemini respondeu ${res.status} para o modelo ${GEMINI_MODEL}`);
+      throw new AiError('A IA está indisponível no momento.');
+    }
     const json = await res.json();
     const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
     try {

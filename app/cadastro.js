@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
-import { useAuth, authErrorMessage } from '../context/AuthContext';
-import { Button, Field, styles as ui } from '../components/ui';
-import { colors } from '../theme';
+import { useAuth, authErrorMessage } from '../src/context/AuthContext';
+import { Button, Field, styles as ui } from '../src/components/ui';
+import { colors } from '../src/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();

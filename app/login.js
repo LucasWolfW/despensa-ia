@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, Alert, Pressable } from 'react-native';
-import { useAuth, authErrorMessage } from '../context/AuthContext';
-import { Button, Field, styles as ui } from '../components/ui';
-import { colors } from '../theme';
+import { useAuth, authErrorMessage } from '../src/context/AuthContext';
+import { Button, Field, styles as ui } from '../src/components/ui';
+import { colors } from '../src/theme';
+import { useRouter } from 'expo-router';
 
-export default function LoginScreen({ navigation }) {
+export default function LoginScreen() {
+  const router = useRouter();
   const { login, resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +17,7 @@ export default function LoginScreen({ navigation }) {
     if (!email.trim() || !password) { setError('Preencha e-mail e senha.'); return; }
     setLoading(true); setError('');
     try {
-      await login(email, password); // o navegador troca para as telas privadas sozinho
+      await login(email, password); // o layout raiz troca para as telas privadas sozinho
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
@@ -47,7 +49,7 @@ export default function LoginScreen({ navigation }) {
           <Text style={{ color: colors.primary, textAlign: 'center' }}>Esqueci minha senha</Text>
         </Pressable>
         <View style={{ height: 8 }} />
-        <Button title="Criar conta" variant="outline" onPress={() => navigation.navigate('Register')} />
+        <Button title="Criar conta" variant="outline" onPress={() => router.push('/cadastro')} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

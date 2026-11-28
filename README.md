@@ -42,7 +42,7 @@ Em seguida, leia o QR Code exibido no terminal com o Expo Go (Android) ou com a 
 ### Configurar a IA (Gemini)
 
 1. Gere uma chave em <https://aistudio.google.com/apikey> (tier gratuito).
-2. Preencha `EXPO_PUBLIC_GEMINI_API_KEY` no `.env`. O modelo padrão é `gemini-2.5-flash` (`EXPO_PUBLIC_GEMINI_MODEL`).
+2. Preencha `EXPO_PUBLIC_GEMINI_API_KEY` no `.env`. O modelo padrão é `gemini-3.8-flash` (`EXPO_PUBLIC_GEMINI_MODEL`).
 
 Sem a chave da IA o app continua funcionando: o cadastro manual, o código de barras e o plano em modo "prioridades sem IA" seguem disponíveis.
 
@@ -57,13 +57,18 @@ Sem a chave da IA o app continua funcionando: o cadastro manual, o código de ba
 ## Estrutura
 
 ```
-App.js                      ponto de entrada (verifica o .env)
+app/                        rotas do Expo Router (cada arquivo é uma tela)
+  _layout.js                layout raiz: verifica o .env e protege as rotas (Stack.Protected)
+  login.js, cadastro.js     telas públicas
+  (app)/                    grupo privado: só existe com usuário logado
+    (tabs)/                 abas Despensa, Adicionar, Refeições e Perfil
+    item/[id].js, item/form.js, camera.js, revisao.js, plano.js
 firestore.rules             regras de acesso do Firestore
 src/config                  env e inicialização do Firebase
 src/context                 AuthContext (sessão) e PantryContext (estado da despensa)
 src/services                pantryRepository (Firestore + cache/fila offline), localStore (AsyncStorage),
-                            gemini (IA), openFoodFacts (API externa), notifications (lembretes)
-src/screens                 telas
+                            gemini (IA), openFoodFacts (API externa), notifications (lembretes),
+                            handoff (objetos grandes passados entre rotas, como a foto)
 src/components              componentes de UI (botões, campos, estados de carregamento/vazio/erro)
 docs/                       PRD, decisões de arquitetura, diário de IA, tutorial, JSON do Firestore, protótipo
 ```
@@ -80,3 +85,7 @@ docs/                       PRD, decisões de arquitetura, diário de IA, tutori
 ## Créditos
 
 Dados de produtos: [Open Food Facts](https://world.openfoodfacts.org), licença ODbL. IA: Google Gemini.
+
+## Repositório
+
+https://github.com/LucasWolfW/despensa-ia
