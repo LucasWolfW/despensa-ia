@@ -2,7 +2,7 @@
 
 Ferramentas usadas: **Claude (Anthropic)**, como assistente de produto, arquitetura e código, e **Google Gemini**, como funcionalidade do próprio app.
 
-> Registro honesto: grande parte da documentação e do código desta entrega foi gerada com o Claude a partir das minhas instruções. Revisei as decisões abaixo e sou responsável pelo que foi entregue. Os itens marcados com ✏️ devem ser completados com os testes feitos no meu celular.
+> Registro honesto: grande parte da documentação e do código desta entrega foi gerada com o Claude a partir das minhas instruções. Revisei as decisões abaixo e sou responsável pelo que foi entregue. Os itens 13 e 14 registram o teste no emulador Android (Expo Go) em 30/11/2026.
 
 | # | Data | O que foi pedido | O que veio | Aceito | Recusado / alterado e por quê |
 |---|---|---|---|---|---|
@@ -18,8 +18,8 @@ Ferramentas usadas: **Claude (Anthropic)**, como assistente de produto, arquitet
 | 10 | 25/11/2026 | Gerar as telas, a navegação e os estados de carregamento/vazio/erro. | Componentes `Loading`, `EmptyState`, `ErrorState`, `Banner`. | Sim. | — |
 | 11 | 26/11/2026 | Comparar o projeto com os exemplos do professor (repositório da disciplina) e alinhar. | Atualização do Expo SDK 54 para 57 e migração de React Navigation para Expo Router, com `Stack.Protected` como nas aulas. | Sim. | Mantido o Gemini (o enunciado recomenda) em vez do OpenRouter do exemplo, e mantidas as chaves do Firebase no `.env` em vez de fixas no código. Para a foto, que não cabe num parâmetro de URL, criado `handoff.js` (ADR-06). |
 | 12 | 26/11/2026 | Teste no simulador com Firebase e Gemini reais. | A IA respondia HTTP 404: o Google desativou o `gemini-2.5-flash` para contas novas. | Troca para `gemini-3.8-flash`. | O fallback sem IA funcionou como planejado (a lista foi separada por vírgulas). Também escondemos o código HTTP da mensagem ao usuário, como no exemplo da disciplina. |
-| 13 | ✏️ | Teste no celular com Expo Go. | ✏️ | ✏️ | ✏️ (anotar aqui problemas encontrados no aparelho e o que foi corrigido) |
-| 14 | ✏️ | Teste da IA com fotos reais (compras, nota fiscal). | ✏️ | ✏️ | ✏️ (anotar acertos/erros da IA e ajustes no prompt) |
+| 13 | 30/11/2026 | Teste no Android (emulador Pixel, Android 16) com Expo Go: login, despensa, cadastro, revisão, câmera e plano de refeições. | Login com a conta de teste, lista com filtros e aviso de itens vencendo, cadastro pela tela "Revisar itens" e permissão de câmera funcionaram. | Fluxos principais funcionando no Android. | Expo Go avisa que push notifications não existem no Android desde o SDK 53 (as notificações locais continuam). Aparece também um aviso do expo-router ("state update" antes de montar) na inicialização, sem efeito visível. A pré-visualização da câmera do emulador ficou preta. Corrigir em um *development build* fica como próximo passo. |
+| 14 | 30/11/2026 | Teste da IA: lista em texto livre ("2 caixas de leite, meio kg de patinho, 1 alface, 6 ovos, 1 pacote de arroz"), foto pela câmera e plano de 3 dias. | A API do Gemini respondeu HTTP 503/404 em todos os modelos durante o teste (instabilidade do Google). O app mostrou "O serviço de IA está instável agora" e usou os fallbacks: a lista virou 5 itens, a foto caiu na tela de erro com "Tentar novamente"/"Cadastrar manualmente" e o plano mostrou as prioridades da despensa sem IA. | Fallbacks: o app continuou utilizável sem a IA, como exige o enunciado. | O `naiveParse` mantém a unidade no nome ("caixas de leite", "meio kg de patinho") e coloca tudo na Geladeira (inclusive o arroz), por isso a revisão humana antes de salvar continua necessária. Teste com fotos reais de compras e nota fiscal fica pendente de a API voltar. |
 
 ## Uso do Gemini dentro do app
 
