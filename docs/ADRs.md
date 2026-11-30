@@ -107,3 +107,15 @@ A imagem é redimensionada para 1024 px e enviada só para a IA. **Ela não é a
 **Alternativas.** *Manter React Navigation:* o enunciado aceita, mas o código ficaria diferente do visto em aula e o SDK 54 não abre no Expo Go atual.
 
 **Consequências.** Rotas baseadas em arquivos e deep links automáticos. Os parâmetros de rota viram texto na URL, então a foto em base64 e o plano inteiro não cabem neles: esses objetos passam por `src/services/handoff.js` (memória), e a rota recebe só uma chave. Se o app for recarregado nessas telas, elas mostram "não encontrado".
+
+---
+
+## ADR-07 – Modelo reserva do Gemini (Etapa 3, teste no celular)
+
+**Contexto.** No teste no celular (30/11/2026), o `gemini-3.8-flash` respondeu 503 *"high demand"* em todas as tentativas, e o app caía sempre no fallback sem IA. O script `scripts/testar-modelos-gemini.mjs` mostrou que outros modelos da mesma chave respondiam em cerca de 1 s (`gemini-3.5-flash-lite`, `gemini-flash-lite-latest`), enquanto os 2.5 já não existem para contas novas (404) e os Pro estão fora da cota grátis (429).
+
+**Decisão.** `callGemini` tenta o modelo principal (`EXPO_PUBLIC_GEMINI_MODEL`) com metade do prazo e, se ele falhar por sobrecarga, modelo indisponível, cota ou demora, tenta o reserva (`EXPO_PUBLIC_GEMINI_FALLBACK_MODEL`, padrão `gemini-3.5-flash-lite`, que também lê imagem). Erros de chave (401/403) não tentam o reserva, porque valem para todos os modelos. Só se os dois falharem a tela usa o fallback sem IA.
+
+**Alternativas.** *Trocar de vez para o modelo lite:* mais rápido, mas lê fotos com menos precisão. *Repetir o mesmo modelo várias vezes:* em sobrecarga prolongada só aumenta a espera.
+
+**Consequências.** A IA continua funcionando quando um modelo fica sobrecarregado, com no máximo o tempo de duas chamadas. O nome dos modelos fica no `.env`, então dá para trocar sem mudar código.

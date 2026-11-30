@@ -28,7 +28,9 @@ export function sanitizeItem(raw) {
   const category = CATEGORIES.includes(raw?.category) ? raw.category : 'Outros';
 
   const expiresAt = String(raw?.expiresAt ?? '');
-  if (!parseISO(expiresAt)) errors.expiresAt = 'Data de validade inválida (dd/mm/aaaa).';
+  const year = Number(expiresAt.slice(0, 4));
+  if (!parseISO(expiresAt)) errors.expiresAt = 'Escolha a data de validade.';
+  else if (year < 2000 || year > 2100) errors.expiresAt = 'Data de validade fora do intervalo aceito.';
 
   const item = {
     name,

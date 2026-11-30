@@ -42,7 +42,7 @@ Em seguida, leia o QR Code exibido no terminal com o Expo Go (Android) ou com a 
 ### Configurar a IA (Gemini)
 
 1. Gere uma chave em <https://aistudio.google.com/apikey> (tier gratuito).
-2. Preencha `EXPO_PUBLIC_GEMINI_API_KEY` no `.env`. O modelo padrão é `gemini-3.8-flash` (`EXPO_PUBLIC_GEMINI_MODEL`).
+2. Preencha `EXPO_PUBLIC_GEMINI_API_KEY` no `.env`. O modelo padrão é `gemini-3.8-flash` (`EXPO_PUBLIC_GEMINI_MODEL`), com `gemini-3.5-flash-lite` como reserva. Para ver quais modelos estão respondendo: `node --env-file=.env scripts/testar-modelos-gemini.mjs`.
 
 Sem a chave da IA o app continua funcionando: o cadastro manual, o código de barras e o plano em modo "prioridades sem IA" seguem disponíveis.
 
@@ -53,6 +53,7 @@ Sem a chave da IA o app continua funcionando: o cadastro manual, o código de ba
 | `EXPO_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID` | Configuração do app Web do Firebase |
 | `EXPO_PUBLIC_GEMINI_API_KEY` | Chave do Google AI Studio |
 | `EXPO_PUBLIC_GEMINI_MODEL` | Modelo do Gemini (opcional) |
+| `EXPO_PUBLIC_GEMINI_FALLBACK_MODEL` | Modelo reserva, usado se o principal estiver sobrecarregado (opcional, padrão `gemini-3.5-flash-lite`) |
 
 ## Estrutura
 

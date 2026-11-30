@@ -3,9 +3,9 @@ import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { pegar } from '../../../src/services/handoff';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
 import { usePantry } from '../../../src/context/PantryContext';
-import { Button, Chips, Field, styles as ui } from '../../../src/components/ui';
+import { Button, Chips, DateField, Field, styles as ui } from '../../../src/components/ui';
 import { CATEGORIES, LOCATIONS, UNITS, sanitizeItem } from '../../../src/utils/items';
-import { addDays, brToISO, isoToBR, todayISO } from '../../../src/utils/dates';
+import { addDays, parseISO, todayISO } from '../../../src/utils/dates';
 import { colors } from '../../../src/theme';
 
 // Usada para CRIAR (sem id), EDITAR (params.id) e para completar um item
@@ -25,7 +25,7 @@ export default function ItemFormScreen() {
     unit: base.unit || 'un',
     location: base.location || 'geladeira',
     category: base.category || 'Outros',
-    expiry: isoToBR(base.expiresAt || addDays(todayISO(), 7)),
+    expiresAt: base.expiresAt || addDays(todayISO(), 7),
     notes: base.notes || '',
   });
   const [errors, setErrors] = useState({});
@@ -41,7 +41,6 @@ export default function ItemFormScreen() {
     const { item, errors: e } = sanitizeItem({
       ...base,
       ...form,
-      expiresAt: brToISO(form.expiry) || '',
       source: base.source || 'manual',
     });
     setErrors(e);
@@ -66,14 +65,14 @@ export default function ItemFormScreen() {
         <Chips options={UNITS} value={form.unit} onChange={set('unit')} />
         <Text style={[ui.label, { marginTop: 14 }]}>Onde está guardado</Text>
         <Chips options={LOCATIONS} value={form.location} onChange={set('location')} />
-        <Field
+        <DateField
           style={{ marginTop: 14 }}
-          label="Validade (dd/mm/aaaa)"
-          value={form.expiry}
-          onChangeText={set('expiry')}
+          label="Validade"
+          value={form.expiresAt}
+          onChange={set('expiresAt')}
           error={errors.expiresAt}
-          keyboardType="numbers-and-punctuation"
-          placeholder="31/12/2026"
+          minimumDate={parseISO(addDays(todayISO(), -365))}
+          maximumDate={parseISO(addDays(todayISO(), 365 * 10))}
         />
         <Text style={ui.label}>Categoria</Text>
         <Chips options={CATEGORIES} value={form.category} onChange={set('category')} />

@@ -11,5 +11,7 @@ export const firebaseConfig = {
 
 export const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY || '';
 export const GEMINI_MODEL = process.env.EXPO_PUBLIC_GEMINI_MODEL || 'gemini-3.8-flash';
+// Modelo reserva, usado quando o principal está sobrecarregado ou indisponível (ADR-07).
+export const GEMINI_FALLBACK_MODEL = process.env.EXPO_PUBLIC_GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);

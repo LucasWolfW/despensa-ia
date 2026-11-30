@@ -102,7 +102,7 @@ export default function AiReviewScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '700', fontSize: 16 }}>{item.name}</Text>
                 <Text style={ui.muted}>
-                  {item.quantity} {item.unit} · {LOCATIONS.find((l) => l.key === item.location)?.label} · vence {isoToBR(item.expiresAt)}{item.estimated ? ' (estimado)' : ''}
+                  {item.quantity} {item.unit} · {LOCATIONS.find((l) => l.key === item.location)?.label} · vence {isoToBR(item.expiresAt)}{item.estimated ? ' (estimado)' : ' (lida na foto, confira)'}
                 </Text>
               </View>
             </View>

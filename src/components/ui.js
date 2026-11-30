@@ -1,8 +1,10 @@
 import React from 'react';
 import {
-  ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { colors, radius, spacing } from '../theme';
+import { isoToBR, parseISO, toISO } from '../utils/dates';
 
 export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style }) {
   const isPrimary = variant === 'primary';
@@ -43,6 +45,45 @@ export function Field({ label, error, style, ...props }) {
         {...props}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  );
+}
+
+// Campo de data: abre o calendário nativo em vez de deixar digitar (o texto livre
+// aceitava "01/01/0001" e recusava "28/04/27"; ver diário de IA, 30/11/2026).
+// value/onChange usam ISO "AAAA-MM-DD" (ADR-01).
+export function DateField({ label, value, onChange, error, style, minimumDate, maximumDate }) {
+  const [open, setOpen] = React.useState(false);
+  const current = parseISO(value) || new Date();
+  function pick(_event, date) {
+    setOpen(Platform.OS === 'ios');
+    if (date) onChange(toISO(date));
+  }
+  return (
+    <View style={[{ marginBottom: spacing(1.5) }, style]}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label || 'Data'}: ${isoToBR(value) || 'não informada'}. Toque para escolher no calendário.`}
+        onPress={() => setOpen(true)}
+        style={[styles.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, error && { borderColor: colors.danger }]}
+      >
+        <Text style={{ fontSize: 16, color: value ? colors.text : colors.muted }}>{isoToBR(value) || 'Escolher data'}</Text>
+        <Text style={{ fontSize: 18 }}>📅</Text>
+      </Pressable>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {open ? (
+        <DateTimePicker
+          value={current}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          onValueChange={pick}
+          onDismiss={() => setOpen(false)}
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          locale="pt-BR"
+        />
+      ) : null}
     </View>
   );
 }

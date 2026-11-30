@@ -19,7 +19,7 @@ export async function fetchProductByBarcode(barcode, { timeoutMs = 8000 } = {}) 
     if (json.status !== 1 || !json.product) return null;
     const p = json.product;
     return {
-      name: [p.product_name_pt || p.product_name, p.brands?.split(',')[0]].filter(Boolean).join(' – ') || 'Produto sem nome',
+      name: productName(p.product_name_pt || p.product_name, p.brands?.split(',')[0]),
       category: guessCategory(p.categories_tags || []),
       packageQuantity: p.quantity || '',
     };
@@ -44,4 +44,14 @@ function guessCategory(tags) {
   if (/canned/.test(t)) return 'Enlatados';
   if (/condiment|spice|sauce/.test(t)) return 'Temperos';
   return 'Outros';
+}
+
+// Junta nome e marca sem repetir: "Toddynho sabor Chocolate" + "Toddynho" não vira
+// "Toddynho sabor Chocolate – Toddynho" (visto no teste no celular, 30/11/2026).
+function productName(name, brand) {
+  const n = (name || '').trim();
+  const b = (brand || '').trim();
+  if (!n) return b || 'Produto sem nome';
+  if (!b || n.toLowerCase().includes(b.toLowerCase())) return n;
+  return `${n} – ${b}`;
 }
