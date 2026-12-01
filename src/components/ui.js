@@ -2,12 +2,11 @@ import React from 'react';
 import {
   ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View,
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, radius, spacing } from '../theme';
-import { isoToBR, parseISO, toISO } from '../utils/dates';
+import { isoToBR } from '../utils/dates';
 
-export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style }) {
+export function Button({ title, onPress, variant = 'primary', loading, loadingText, disabled, icon, style }) {
   const isPrimary = variant === 'primary';
   const isDanger = variant === 'danger';
   return (
@@ -20,13 +19,19 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
         isPrimary && { backgroundColor: colors.primary },
         isDanger && { backgroundColor: colors.danger },
         !isPrimary && !isDanger && styles.btnOutline,
-        (disabled || loading) && { opacity: 0.5 },
+        disabled && !loading && { opacity: 0.5 },
+        loading && { opacity: 0.85 },
         pressed && { opacity: 0.8 },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? colors.onPrimary : isDanger ? colors.onDanger : colors.primary} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <ActivityIndicator color={isPrimary ? colors.onPrimary : isDanger ? colors.onDanger : colors.primary} />
+          {loadingText ? (
+            <Text style={[styles.btnText, isDanger && { color: colors.onDanger }, !isPrimary && !isDanger && { color: colors.primary }]}>{loadingText}</Text>
+          ) : null}
+        </View>
       ) : (
         <Text style={[styles.btnText, isDanger && { color: colors.onDanger }, !isPrimary && !isDanger && { color: colors.primary }]}>
           {icon ? `${icon}  ` : ''}{title}
@@ -50,16 +55,13 @@ export function Field({ label, error, style, ...props }) {
   );
 }
 
-// Campo de data: abre o calendário nativo em vez de deixar digitar (o texto livre
+// Campo de data: abre o calendário do app (CalendarModal) em vez de deixar digitar (o texto livre
 // aceitava "01/01/0001" e recusava "28/04/27"; ver diário de IA, 30/11/2026).
 // value/onChange usam ISO "AAAA-MM-DD" (ADR-01).
 export function DateField({ label, value, onChange, error, style, minimumDate, maximumDate }) {
   const [open, setOpen] = React.useState(false);
-  const current = parseISO(value) || new Date();
-  function pick(_event, date) {
-    setOpen(Platform.OS === 'ios');
-    if (date) onChange(toISO(date));
-  }
+  // require tardio: CalendarModal usa o Button deste arquivo (evita ciclo de import).
+  const CalendarModal = require('./CalendarModal').default;
   return (
     <View style={[{ marginBottom: spacing(1.5) }, style]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -73,18 +75,14 @@ export function DateField({ label, value, onChange, error, style, minimumDate, m
         <Ionicons name="calendar-outline" size={22} color={colors.accent} />
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {open ? (
-        <DateTimePicker
-          value={current}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          onValueChange={pick}
-          onDismiss={() => setOpen(false)}
-          minimumDate={minimumDate}
-          maximumDate={maximumDate}
-          locale="pt-BR"
-        />
-      ) : null}
+      <CalendarModal
+        visible={open}
+        value={value}
+        minimumDate={minimumDate}
+        maximumDate={maximumDate}
+        onClose={() => setOpen(false)}
+        onConfirm={(iso) => { setOpen(false); onChange(iso); }}
+      />
     </View>
   );
 }

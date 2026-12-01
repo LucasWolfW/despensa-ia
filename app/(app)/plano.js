@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useAuth } from '../../src/context/AuthContext';
 import { savePlan, deletePlan } from '../../src/services/pantryRepository';
 import { Banner, Button, EmptyState, SectionTitle, styles as ui } from '../../src/components/ui';
 import { useToast } from '../../src/components/Toast';
+import { useDialog } from '../../src/components/Dialog';
 import { colors } from '../../src/theme';
 import { normName, usePantry } from '../../src/context/PantryContext';
 import { pegar } from '../../src/services/handoff';
@@ -17,6 +18,7 @@ export default function PlanDetailScreen() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(!unsaved);
   const toast = useToast();
+  const dialog = useDialog();
   const { items, consume, addToShopping } = usePantry();
   const [doneMeals, setDoneMeals] = useState({});
   const [busyMeal, setBusyMeal] = useState(null);
@@ -66,17 +68,12 @@ export default function PlanDetailScreen() {
     }
   }
 
-  function onDelete() {
-    Alert.alert('Excluir plano', 'Deseja excluir este plano?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir', style: 'destructive',
-        onPress: async () => {
-          try { await deletePlan(user.uid, plan.id); router.back(); } catch { toast.show('Não foi possível excluir o plano.', { tone: 'error' }); }
-        },
-      },
-    ]);
+  async function onDelete() {
+    const ok = await dialog.confirm({ title: 'Excluir plano?', message: 'O plano salvo será removido.', confirmText: 'Excluir', destructive: true });
+    if (!ok) return;
+    try { await deletePlan(user.uid, plan.id); router.back(); } catch { toast.show('Não foi possível excluir o plano.', { tone: 'error' }); }
   }
+
 
   // O plano vem da memória (handoff). Se o app foi recarregado, ele não está mais lá.
   if (!plan) return <EmptyState icon="book-outline" title="Plano não encontrado" text="Volte e abra o plano de novo." />;
@@ -93,7 +90,8 @@ export default function PlanDetailScreen() {
           {m.missing?.length ? <Text style={{ color: colors.danger, marginTop: 2 }}>Falta comprar: {m.missing.join(', ')}</Text> : null}
           {m.steps?.map((s, i) => <Text key={i} style={{ marginTop: 6, color: colors.text }}>{i + 1}. {s}</Text>)}
           <View style={{ gap: 8, marginTop: 12 }}>
-            {m.uses?.length ? (
+            {/* Só em plano salvo: antes de salvar o usuário ainda está avaliando o plano. */}
+            {saved && m.uses?.length ? (
               <Button
                 title={doneMeals[idx] ? 'Feita ✓' : 'Fiz esta refeição'}
                 variant={doneMeals[idx] ? 'outline' : 'primary'}

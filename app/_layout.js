@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { isFirebaseConfigured } from '../src/config/env';
 import { Loading } from '../src/components/ui';
 import { ToastProvider } from '../src/components/Toast';
+import { DialogProvider } from '../src/components/Dialog';
 import { colors, headerStyle } from '../src/theme';
 import { DarkTheme, ThemeProvider } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
@@ -69,8 +70,10 @@ export default function RootLayout() {
       <ThemeProvider value={navTheme}>
         <AuthProvider>
           <ToastProvider>
-            <StatusBar style="light" />
-            <Rotas />
+            <DialogProvider>
+              <StatusBar style="light" />
+              <Rotas />
+            </DialogProvider>
           </ToastProvider>
         </AuthProvider>
       </ThemeProvider>

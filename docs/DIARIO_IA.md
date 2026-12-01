@@ -2,7 +2,7 @@
 
 Ferramentas usadas: **Claude (Anthropic)**, como assistente de produto, arquitetura e código, e **Google Gemini**, como funcionalidade do próprio app.
 
-> Registro honesto: grande parte da documentação e do código desta entrega foi gerada com o Claude a partir das minhas instruções. Revisei as decisões abaixo e sou responsável pelo que foi entregue. Os itens 13 a 27 registram os testes de 30/11/2026: primeiro no emulador e depois no meu celular (Samsung Galaxy S23, Expo Go), com os problemas encontrados e como foram resolvidos.
+> Registro honesto: grande parte da documentação e do código desta entrega foi gerada com o Claude a partir das minhas instruções. Revisei as decisões abaixo e sou responsável pelo que foi entregue. Os itens 13 a 30 registram os testes de 30/11/2026: primeiro no emulador e depois no meu celular (Samsung Galaxy S23, Expo Go), com os problemas encontrados e como foram resolvidos.
 
 | # | Data | O que foi pedido | O que veio | Aceito | Recusado / alterado e por quê |
 |---|---|---|---|---|---|
@@ -33,6 +33,9 @@ Ferramentas usadas: **Claude (Anthropic)**, como assistente de produto, arquitet
 | 25 | 30/11/2026 | Lembrar o último e-mail no login. | E-mail salvo no AsyncStorage depois do login e campo preenchido. | Sim. | A senha nunca é guardada. |
 | 26 | 30/11/2026 | Lista de melhorias; escolhi as 7 primeiras: editar na revisão, "Usei" parcial, juntar repetidos, código de barras que aprende, lista de compras, "Fiz esta refeição" e painel anti-desperdício. | Implementação das 7, com os dados extras no documento `users/{uid}`. | Sim. | Ficou de fora a despensa compartilhada, que mexeria nas regras e na modelagem. Os dados extras ficam no documento do próprio usuário, então não foi preciso alterar o `firestore.rules`. |
 | 27 | 30/11/2026 | Testar tudo no emulador. | Todas as funções passaram; números com ponto ("0.5 kg") trocados por vírgula (`fmtQty`). | Sim. | A câmera do emulador não lê código de barras: o teste do "aprende" usou uma leitura simulada temporária, removida depois. O próprio código temporário causou um erro de hooks, corrigido. Um toque errado registrou 1 desperdício falso no painel da conta de teste. |
+| 28 | 30/11/2026 | Diálogos de confirmar/cancelar, calendário e loading no visual do app. | `Dialog` próprio no lugar do `Alert` nativo branco, `CalendarModal` com atalhos (+3 dias, +1 semana, +1 mês) no lugar do seletor nativo, e spinner dentro do botão "Gerar plano". | Sim. | Ideia minha. O calendário próprio permitiu remover o pacote `@react-native-community/datetimepicker`. O primeiro calendário mostrava "Sex., 29 De Janeiro" e foi corrigido para "Sexta-feira, 29 de janeiro"; também foi corrigido um import circular (`ui.js` ↔ calendário) criado na mudança. Os pedidos de permissão do sistema continuam nativos, porque não dá para estilizar. |
+| 29 | 30/11/2026 | Esconder "Fiz esta refeição" em plano ainda não salvo. | Botão só aparece depois de salvar. | Sim. | Pedido meu. "Faltantes para a lista de compras" continua visível antes de salvar. |
+| 30 | 30/11/2026 | Ao tocar no botão "+" da lista de compras sem ter digitado, abrir o teclado. | O "+" com o campo vazio passa a focar o campo e abrir o teclado; com texto, adiciona os itens e mostra um toast. | Sim. | Pedido meu, testado no meu Galaxy S23. |
 
 ## Uso do Gemini dentro do app
 

@@ -60,11 +60,18 @@ export default function PlanScreen() {
         <Text style={ui.label}>Quantos dias?</Text>
         <Chips options={['1', '3', '5', '7']} value={days} onChange={setDays} />
         <Field style={{ marginTop: 10 }} placeholder="Preferências (opcional): vegetariano, sem lactose, rápido…" value={prefs} onChangeText={setPrefs} />
+        <Button
+          title="Gerar plano com IA"
+          loading={generating}
+          loadingText="A IA está montando seu plano…"
+          onPress={onGenerate}
+          disabled={!items.length}
+        />
         {generating ? (
-          <Loading text="Gerando plano…" />
-        ) : (
-          <Button title="Gerar plano com IA" onPress={onGenerate} disabled={!items.length} />
-        )}
+          <Text style={[ui.muted, { marginTop: 8, textAlign: 'center', fontSize: 13 }]}>
+            Pode levar alguns segundos. Se a IA não responder, mostro as prioridades sem IA.
+          </Text>
+        ) : null}
         {!items.length ? <Text style={[ui.muted, { marginTop: 8 }]}>Cadastre alimentos para gerar um plano.</Text> : null}
       </View>
 

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Share, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, Share, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePantry } from '../../../src/context/PantryContext';
-import { Button, EmptyState, Field, styles as ui } from '../../../src/components/ui';
+import { Button, EmptyState, styles as ui } from '../../../src/components/ui';
 import { useToast } from '../../../src/components/Toast';
 import { colors } from '../../../src/theme';
 import { newId } from '../../../src/utils/items';
@@ -13,15 +13,29 @@ export default function ShoppingScreen() {
   const { shopping, setShopping, addToShopping } = usePantry();
   const toast = useToast();
   const [text, setText] = useState('');
+  // Texto mais recente também num ref: no teclado da Samsung a palavra em
+  // composição (sublinhada) às vezes ainda não chegou ao estado quando o "+"
+  // é tocado. O ref recebe todo onChangeText, então nada se perde.
+  const textRef = useRef('');
+  const inputRef = useRef(null);
+  const onChange = (v) => { textRef.current = v; setText(v); };
 
   const pending = shopping.filter((s) => !s.done);
   const done = shopping.filter((s) => s.done);
 
   function add() {
-    const names = text.split(/[,;\n]+/).map((n) => n.trim()).filter(Boolean);
-    if (!names.length) return;
-    addToShopping(names);
-    setText('');
+    // Campo vazio: o "+" leva ao campo, em vez de não fazer nada.
+    if (!textRef.current.trim()) { inputRef.current?.focus(); return; }
+    // Fecha o teclado para o Android confirmar a palavra em composição e só
+    // então lê o texto.
+    Keyboard.dismiss();
+    setTimeout(() => {
+      const names = textRef.current.split(/[,;\n]+/).map((n) => n.trim()).filter(Boolean);
+      if (!names.length) return;
+      addToShopping(names);
+      toast.show(names.length > 1 ? `${names.length} itens adicionados.` : `${names[0]} adicionado.`);
+      onChange('');
+    }, 60);
   }
 
   const toggle = (id) => setShopping(shopping.map((s) => (s.id === id ? { ...s, done: !s.done } : s)));
@@ -48,15 +62,18 @@ export default function ShoppingScreen() {
         ListHeaderComponent={(
           <View style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-              <Field
+              <TextInput
+                ref={inputRef}
                 value={text}
-                onChangeText={setText}
+                onChangeText={onChange}
                 placeholder="Adicionar: pão, café, tomate…"
+                placeholderTextColor={colors.muted}
                 onSubmitEditing={add}
                 returnKeyType="done"
-                style={{ flex: 1, marginBottom: 0 }}
+                blurOnSubmit={false}
+                style={[ui.input, { flex: 1 }]}
               />
-              <Pressable onPress={add} accessibilityLabel="Adicionar à lista" style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={add} hitSlop={8} accessibilityLabel="Adicionar à lista" style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1,  width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' })}>
                 <Ionicons name="add" size={28} color={colors.onPrimary} />
               </Pressable>
             </View>

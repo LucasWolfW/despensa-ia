@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePantry } from '../../../src/context/PantryContext';
 import { Button, EmptyState, styles as ui } from '../../../src/components/ui';
 import { colors } from '../../../src/theme';
 import { useToast } from '../../../src/components/Toast';
+import { useDialog } from '../../../src/components/Dialog';
 import { expiryStatus, isoToBR } from '../../../src/utils/dates';
 import { LOCATIONS, fmtQty } from '../../../src/utils/items';
 
@@ -27,6 +28,7 @@ export default function ItemDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [amount, setAmount] = useState(null);
   const toast = useToast();
+  const dialog = useDialog();
 
   useLayoutEffect(() => {
     if (item) navigation.setOptions({ title: item.name });
@@ -58,22 +60,29 @@ export default function ItemDetailScreen() {
     }
   }
 
-  function confirmDiscard() {
-    Alert.alert('Jogar fora', `"${item.name}" estragou ou venceu? Ele sai da despensa e conta como desperdício no painel.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Jogar fora', style: 'destructive', onPress: async () => { await discard(item); toast.show('Registrado como desperdício.', { tone: 'info' }); router.back(); } },
-    ]);
+  async function confirmDiscard() {
+    const ok = await dialog.confirm({
+      title: 'Jogar fora?',
+      message: `"${item.name}" estragou ou venceu? Ele sai da despensa e conta como desperdício no painel.`,
+      confirmText: 'Jogar fora', destructive: true, icon: 'leaf-outline',
+    });
+    if (!ok) return;
+    await discard(item);
+    toast.show('Registrado como desperdício.', { tone: 'info' });
+    router.back();
   }
 
-  function confirmDelete() {
-    Alert.alert('Excluir item', `Excluir "${item.name}" da despensa?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir', style: 'destructive',
-        onPress: async () => { await deleteItem(item.id); router.back(); },
-      },
-    ]);
+  async function confirmDelete() {
+    const ok = await dialog.confirm({
+      title: 'Excluir item?',
+      message: `"${item.name}" sai da despensa sem contar no painel. Use para corrigir um cadastro errado.`,
+      confirmText: 'Excluir', destructive: true,
+    });
+    if (!ok) return;
+    await deleteItem(item.id);
+    router.back();
   }
+
 
   return (
     <ScrollView style={ui.screen} contentContainerStyle={{ padding: 16 }}>

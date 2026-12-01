@@ -6,7 +6,7 @@ import { colors } from '../theme';
 
 // Avisos rápidos (toast) na parte de baixo da tela, logo acima da barra de
 // abas, no lugar dos Alert.alert informativos que abriam no meio da tela.
-// Confirmações (ex.: "Excluir item?") continuam como Alert.
+// Confirmações (ex.: "Excluir item?") usam o Dialog (src/components/Dialog.js).
 const ToastContext = createContext({ show: () => {} });
 
 const TONES = {
