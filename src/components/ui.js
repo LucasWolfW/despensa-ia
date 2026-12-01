@@ -3,6 +3,7 @@ import {
   ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, radius, spacing } from '../theme';
 import { isoToBR, parseISO, toISO } from '../utils/dates';
 
@@ -25,9 +26,9 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary || isDanger ? '#fff' : colors.primary} />
+        <ActivityIndicator color={isPrimary ? colors.onPrimary : isDanger ? colors.onDanger : colors.primary} />
       ) : (
-        <Text style={[styles.btnText, !isPrimary && !isDanger && { color: colors.primary }]}>
+        <Text style={[styles.btnText, isDanger && { color: colors.onDanger }, !isPrimary && !isDanger && { color: colors.primary }]}>
           {icon ? `${icon}  ` : ''}{title}
         </Text>
       )}
@@ -69,7 +70,7 @@ export function DateField({ label, value, onChange, error, style, minimumDate, m
         style={[styles.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, error && { borderColor: colors.danger }]}
       >
         <Text style={{ fontSize: 16, color: value ? colors.text : colors.muted }}>{isoToBR(value) || 'Escolher data'}</Text>
-        <Text style={{ fontSize: 18 }}>📅</Text>
+        <Ionicons name="calendar-outline" size={22} color={colors.accent} />
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {open ? (
@@ -97,7 +98,7 @@ export function Chips({ options, value, onChange }) {
         const active = key === value;
         return (
           <Pressable key={key} onPress={() => onChange(key)} style={[styles.chip, active && styles.chipActive]}>
-            <Text style={[styles.chipText, active && { color: '#fff' }]}>{label}</Text>
+            <Text style={[styles.chipText, active && { color: colors.onAccent, fontWeight: '700' }]}>{label}</Text>
           </Pressable>
         );
       })}
@@ -107,17 +108,36 @@ export function Chips({ options, value, onChange }) {
 
 export function Loading({ text = 'Carregando…' }) {
   return (
-    <View style={styles.center}>
+    <View style={[styles.center, { backgroundColor: colors.bg }]}>
       <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.centerText}>{text}</Text>
     </View>
   );
 }
 
-export function EmptyState({ emoji = '🧺', title, text, action }) {
+// Ícone em um círculo, no lugar dos emojis (mesmo estilo dos atalhos do "+").
+export function IconBadge({ name, size = 34, box = 76, color = colors.onAccent, bg = colors.accent, style }) {
+  return (
+    <View style={[{ width: box, height: box, borderRadius: box / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Ionicons name={name} size={size} color={color} />
+    </View>
+  );
+}
+
+// Título de seção com ícone à esquerda.
+export function SectionTitle({ icon, children, style }) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }, style]}>
+      {icon ? <Ionicons name={icon} size={20} color={colors.accent} style={{ marginRight: 8 }} /> : null}
+      <Text style={[styles.h2, { marginBottom: 0, flexShrink: 1 }]}>{children}</Text>
+    </View>
+  );
+}
+
+export function EmptyState({ icon = 'basket-outline', title, text, action }) {
   return (
     <View style={styles.center}>
-      <Text style={{ fontSize: 48 }}>{emoji}</Text>
+      <IconBadge name={icon} />
       <Text style={styles.centerTitle}>{title}</Text>
       {text ? <Text style={styles.centerText}>{text}</Text> : null}
       {action}
@@ -128,7 +148,7 @@ export function EmptyState({ emoji = '🧺', title, text, action }) {
 export function ErrorState({ text, onRetry }) {
   return (
     <View style={styles.center}>
-      <Text style={{ fontSize: 48 }}>⚠️</Text>
+      <IconBadge name="warning-outline" bg={colors.errorBg} color={colors.danger} />
       <Text style={styles.centerTitle}>Algo deu errado</Text>
       <Text style={styles.centerText}>{text}</Text>
       {onRetry ? <Button title="Tentar novamente" onPress={onRetry} style={{ marginTop: 16 }} /> : null}
@@ -136,11 +156,14 @@ export function ErrorState({ text, onRetry }) {
   );
 }
 
-export function Banner({ text, tone = 'warn' }) {
-  const bg = tone === 'warn' ? '#fff4d6' : tone === 'error' ? '#fdecea' : '#e8f5e9';
+export function Banner({ text, tone = 'warn', icon }) {
+  const bg = tone === 'warn' ? colors.warnBg : tone === 'error' ? colors.errorBg : colors.infoBg;
+  const name = icon || (tone === 'warn' ? 'alert-circle-outline' : tone === 'error' ? 'close-circle-outline' : 'information-circle-outline');
+  const tint = tone === 'warn' ? colors.primary : tone === 'error' ? colors.danger : colors.accent;
   return (
-    <View style={[styles.banner, { backgroundColor: bg }]}>
-      <Text style={{ color: colors.text, fontSize: 13 }}>{text}</Text>
+    <View style={[styles.banner, { backgroundColor: bg, flexDirection: 'row', alignItems: 'flex-start' }]}>
+      <Ionicons name={name} size={20} color={tint} style={{ marginRight: 8, marginTop: 1 }} />
+      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>{text}</Text>
     </View>
   );
 }
@@ -150,20 +173,20 @@ export const styles = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius,
     alignItems: 'center', justifyContent: 'center', minHeight: 50,
   },
-  btnOutline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#fff' },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  label: { fontWeight: '600', marginBottom: 6, color: colors.text },
+  btnOutline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'transparent' },
+  btnText: { color: colors.onPrimary, fontWeight: '800', fontSize: 16 },
+  label: { fontWeight: '700', marginBottom: 6, color: colors.muted, fontSize: 13, letterSpacing: 0.4, textTransform: 'uppercase' },
   input: {
-    backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: radius,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: colors.text,
+    backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius,
+    paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, color: colors.text,
   },
   error: { color: colors.danger, marginTop: 4, fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { color: colors.text, fontSize: 14 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   centerTitle: { fontSize: 18, fontWeight: '700', marginTop: 12, textAlign: 'center', color: colors.text },
@@ -171,10 +194,10 @@ export const styles = StyleSheet.create({
   banner: { padding: 10, borderRadius: 10, marginBottom: 12 },
   screen: { flex: 1, backgroundColor: colors.bg },
   card: {
-    backgroundColor: colors.card, borderRadius: radius, padding: 14,
+    backgroundColor: colors.card, borderRadius: radius, padding: 16,
     borderWidth: 1, borderColor: colors.border,
   },
-  h1: { fontSize: 24, fontWeight: '800', color: colors.text },
-  h2: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  h1: { fontSize: 28, fontWeight: '800', color: colors.text },
+  h2: { fontSize: 20, fontWeight: '800', color: colors.text, marginBottom: 8 },
   muted: { color: colors.muted },
 });

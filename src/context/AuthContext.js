@@ -5,7 +5,7 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import { clearLocal } from '../services/localStore';
+import { clearLocal, saveLastEmail } from '../services/localStore';
 
 const AuthContext = createContext(null);
 
@@ -31,6 +31,7 @@ export function AuthProvider({ children }) {
   // A sessão é restaurada automaticamente (persistência no AsyncStorage).
   useEffect(() => onAuthStateChanged(auth, (u) => {
     setUser(u);
+    if (u?.email) saveLastEmail(u.email); // login ou cadastro
     setInitializing(false);
   }), []);
 

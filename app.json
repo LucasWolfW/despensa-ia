@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "scheme": "despensaia",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "plugins": [
       [
         "expo-camera",
@@ -19,13 +19,15 @@
       "expo-font"
     ],
     "android": {
-      "package": "br.edu.utfpr.despensaia"
+      "package": "br.edu.utfpr.despensaia",
+      "backgroundColor": "#17301F"
     },
     "ios": {
       "bundleIdentifier": "br.edu.utfpr.despensaia"
     },
     "web": {
       "bundler": "metro"
-    }
+    },
+    "backgroundColor": "#17301F"
   }
 }

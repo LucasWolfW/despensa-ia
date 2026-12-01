@@ -25,3 +25,15 @@ export async function clearLocal(uid) {
   const keys = await AsyncStorage.getAllKeys();
   await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith(`@despensa:${uid}:`)));
 }
+
+// Último e-mail que entrou no app, para já vir preenchido no login.
+// Só o e-mail: a senha nunca é guardada.
+const LAST_EMAIL = '@despensa:lastEmail';
+
+export async function saveLastEmail(email) {
+  try { if (email) await AsyncStorage.setItem(LAST_EMAIL, email); } catch { /* sem disco: ignora */ }
+}
+
+export async function loadLastEmail() {
+  try { return (await AsyncStorage.getItem(LAST_EMAIL)) || ''; } catch { return ''; }
+}

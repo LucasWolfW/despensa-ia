@@ -49,3 +49,10 @@ export function sanitizeItem(raw) {
 export function newId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+// Quantidade no padrão brasileiro: 0.5 -> "0,5"; 2 -> "2".
+export function fmtQty(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return String(n ?? '');
+  return String(+v.toFixed(3)).replace('.', ',');
+}

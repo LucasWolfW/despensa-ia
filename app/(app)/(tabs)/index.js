@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, View, Pressable } from 'react-native';
 import { usePantry } from '../../../src/context/PantryContext';
 import ItemCard from '../../../src/components/ItemCard';
+import AddFab from '../../../src/components/AddFab';
 import { Banner, Button, Chips, EmptyState, ErrorState, Field, Loading, styles as ui } from '../../../src/components/ui';
 import { expiryStatus } from '../../../src/utils/dates';
 import { colors } from '../../../src/theme';
@@ -48,7 +49,7 @@ export default function PantryScreen() {
       {offline ? <Banner text="Você está offline. As alterações serão sincronizadas quando a conexão voltar." /> : null}
       {urgentCount > 0 ? (
         <Pressable onPress={() => router.push('/refeicoes')}>
-          <Banner tone="ok" text={`⏰ ${urgentCount} item(ns) vencendo nos próximos 3 dias. Toque para gerar um plano de refeições com eles.`} />
+          <Banner tone="ok" icon="alarm-outline" text={`${urgentCount} item(ns) vencendo nos próximos 3 dias. Toque para gerar um plano de refeições com eles.`} />
         </Pressable>
       ) : null}
       <Field placeholder="Buscar alimento…" value={search} onChangeText={setSearch} style={{ marginBottom: 8 }} />
@@ -64,7 +65,7 @@ export default function PantryScreen() {
         contentContainerStyle={visible.length ? { paddingBottom: 90 } : { flexGrow: 1 }}
         ListEmptyComponent={
           items.length ? (
-            <EmptyState emoji="🔎" title="Nada encontrado" text="Nenhum item com esse filtro." />
+            <EmptyState icon="search-outline" title="Nada encontrado" text="Nenhum item com esse filtro." />
           ) : (
             <EmptyState
               title="Sua despensa está vazia"
@@ -74,16 +75,13 @@ export default function PantryScreen() {
           )
         }
       />
-      <Pressable
-        accessibilityLabel="Adicionar item"
-        onPress={() => router.push('/item/form')}
-        style={{
-          position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: 30,
-          backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 4,
-        }}
-      >
-        <Text style={{ color: '#fff', fontSize: 30, marginTop: -2 }}>+</Text>
-      </Pressable>
+      <AddFab
+        actions={[
+          { key: 'foto', label: 'Foto das compras (IA)', icon: 'camera', onPress: () => router.push({ pathname: '/camera', params: { modo: 'foto' } }) },
+          { key: 'codigo', label: 'Código de barras', icon: 'barcode-outline', onPress: () => router.push({ pathname: '/camera', params: { modo: 'codigo' } }) },
+          { key: 'manual', label: 'Manual', icon: 'create-outline', onPress: () => router.push('/item/form') },
+        ]}
+      />
     </View>
   );
 }

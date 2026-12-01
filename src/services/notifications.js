@@ -22,10 +22,16 @@ export async function getPermissionStatus() {
 
 export async function requestPermission() {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('validade', {
-      name: 'Validade dos alimentos',
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    // No Expo Go o canal às vezes falha (módulo nativo indisponível). Sem canal
+    // o Android usa o padrão, então seguimos em vez de travar o botão.
+    try {
+      await Notifications.setNotificationChannelAsync('validade', {
+        name: 'Validade dos alimentos',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    } catch (e) {
+      console.log('Canal de notificação indisponível:', e?.message);
+    }
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.status === 'granted') return 'granted';
@@ -48,7 +54,7 @@ export async function rescheduleExpiryReminders(items) {
       if (when <= now) continue;
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'Vence amanhã 🍽️',
+          title: 'Vence amanhã',
           body: `${item.name} (${item.quantity} ${item.unit}) vence amanhã. Que tal gerar um plano de refeições?`,
           data: { itemId: item.id },
         },

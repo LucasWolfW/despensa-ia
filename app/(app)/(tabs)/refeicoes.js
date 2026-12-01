@@ -6,7 +6,8 @@ import { useAuth } from '../../../src/context/AuthContext';
 import { usePantry } from '../../../src/context/PantryContext';
 import { generatePlan, fallbackPlan, AiError } from '../../../src/services/gemini';
 import { listPlans } from '../../../src/services/pantryRepository';
-import { Button, Chips, EmptyState, Field, Loading, styles as ui } from '../../../src/components/ui';
+import { Button, Chips, EmptyState, Field, Loading, SectionTitle, styles as ui } from '../../../src/components/ui';
+import { colors } from '../../../src/theme';
 import { expiryStatus } from '../../../src/utils/dates';
 
 export default function PlanScreen() {
@@ -51,7 +52,7 @@ export default function PlanScreen() {
   return (
     <View style={[ui.screen, { padding: 16 }]}>
       <View style={ui.card}>
-        <Text style={ui.h2}>🍳 Plano anti-desperdício</Text>
+        <SectionTitle icon="restaurant-outline">Plano anti-desperdício</SectionTitle>
         <Text style={[ui.muted, { marginBottom: 10 }]}>
           A IA monta refeições usando primeiro o que vence antes.
           {urgent.length ? ` Hoje você tem ${urgent.length} item(ns) vencendo em até 3 dias.` : ''}
@@ -73,10 +74,10 @@ export default function PlanScreen() {
           data={plans}
           keyExtractor={(p) => p.id}
           contentContainerStyle={!plans.length ? { flexGrow: 1 } : undefined}
-          ListEmptyComponent={<EmptyState emoji="📒" title={plansError || 'Nenhum plano salvo ainda'} text={plansError ? '' : 'Gere um plano e toque em Salvar.'} />}
+          ListEmptyComponent={<EmptyState icon="book-outline" title={plansError || 'Nenhum plano salvo ainda'} text={plansError ? '' : 'Gere um plano e toque em Salvar.'} />}
           renderItem={({ item }) => (
             <Pressable onPress={() => router.push({ pathname: '/plano', params: { chave: guardar({ plan: item }) } })} style={[ui.card, { marginBottom: 8 }]}>
-              <Text style={{ fontWeight: '700' }}>{item.title}</Text>
+              <Text style={{ fontWeight: '700', color: colors.text }}>{item.title}</Text>
               <Text style={ui.muted}>{item.meals?.length || 0} refeição(ões) · {new Date(item.createdAt).toLocaleDateString('pt-BR')}</Text>
             </Pressable>
           )}

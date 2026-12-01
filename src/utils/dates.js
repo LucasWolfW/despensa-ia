@@ -48,9 +48,9 @@ export function daysUntil(iso) {
 // Classificação usada nas cores dos cartões e nos filtros.
 export function expiryStatus(iso) {
   const n = daysUntil(iso);
-  if (n === null) return { key: 'unknown', label: 'Sem validade', color: '#78909c' };
-  if (n < 0) return { key: 'expired', label: `Venceu há ${-n} dia(s)`, color: '#c62828' };
-  if (n === 0) return { key: 'today', label: 'Vence hoje', color: '#e65100' };
-  if (n <= 3) return { key: 'soon', label: `Vence em ${n} dia(s)`, color: '#f9a825' };
-  return { key: 'ok', label: `Vence em ${n} dias`, color: '#2e7d32' };
+  if (n === null) return { key: 'unknown', label: 'Sem validade', color: '#A7B6AE' };
+  if (n < 0) return { key: 'expired', label: `Venceu há ${-n} dia(s)`, color: '#FF8A80' };
+  if (n === 0) return { key: 'today', label: 'Vence hoje', color: '#FFB067' };
+  if (n <= 3) return { key: 'soon', label: `Vence em ${n} dia(s)`, color: '#FFD666' };
+  return { key: 'ok', label: `Vence em ${n} dias`, color: '#8BD48F' };
 }

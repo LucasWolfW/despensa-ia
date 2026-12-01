@@ -2,14 +2,17 @@ import React, { useRef, useState } from 'react';
 import { Linking, Text, View, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Button, Loading, styles as ui } from '../../src/components/ui';
+import { Button, IconBadge, Loading, styles as ui } from '../../src/components/ui';
 import { fetchProductByBarcode } from '../../src/services/openFoodFacts';
 import { addDays, todayISO } from '../../src/utils/dates';
 import { guardar } from '../../src/services/handoff';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { colors } from '../../src/theme';
+import { usePantry } from '../../src/context/PantryContext';
 
 // RECURSO NATIVO: câmera. Dois modos: 'codigo' (lê EAN) e 'foto' (envia à IA).
 export default function ScanScreen() {
+  const { barcodes } = usePantry();
   const { modo } = useLocalSearchParams();
   const mode = modo === 'codigo' ? 'barcode' : 'photo';
   const router = useRouter();
@@ -26,7 +29,7 @@ export default function ScanScreen() {
   if (!permission.granted) {
     return (
       <View style={[ui.screen, ui.center]}>
-        <Text style={{ fontSize: 48 }}>📷</Text>
+        <IconBadge name="camera-outline" />
         <Text style={ui.centerTitle}>Precisamos da câmera</Text>
         <Text style={ui.centerText}>
           {mode === 'barcode'
@@ -49,12 +52,17 @@ export default function ScanScreen() {
     lockRef.current = true;
     setBusy(true); setMessage('Buscando produto…');
     try {
-      const product = await fetchProductByBarcode(data);
+      // Já cadastrado antes? Usa o que o usuário escolheu (nome, local,
+      // categoria e unidade) e só completa com o Open Food Facts.
+      const memo = barcodes?.[data];
+      const product = memo ? await fetchProductByBarcode(data).catch(() => null) : await fetchProductByBarcode(data);
       router.replace({
         pathname: '/item/form',
         params: { chave: guardar({
-          name: product?.name || '',
-          category: product?.category || 'Outros',
+          name: memo?.name || product?.name || '',
+          category: memo?.category || product?.category || 'Outros',
+          location: memo?.location,
+          unit: memo?.unit,
           barcode: data,
           source: 'barcode',
           expiresAt: addDays(todayISO(), 30),
@@ -119,6 +127,6 @@ const s = StyleSheet.create({
   },
   frame: {
     position: 'absolute', top: '35%', left: '12%', right: '12%', height: 160,
-    borderWidth: 3, borderColor: '#f9a825', borderRadius: 12,
+    borderWidth: 3, borderColor: colors.primary, borderRadius: 16,
   },
 });

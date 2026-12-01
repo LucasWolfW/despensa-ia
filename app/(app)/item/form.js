@@ -15,7 +15,7 @@ export default function ItemFormScreen() {
   const prefill = pegar(chave);
   const router = useRouter();
   const navigation = useNavigation();
-  const { getItem, saveItem } = usePantry();
+  const { getItem, saveItem, rememberBarcode } = usePantry();
   const existing = id ? getItem(id) : null;
   const base = existing || prefill || {};
 
@@ -48,6 +48,8 @@ export default function ItemFormScreen() {
     setSaving(true); setSaveError('');
     try {
       await saveItem({ ...item, id: existing?.id, createdAt: existing?.createdAt, estimated: false });
+      // Código de barras aprende: na próxima leitura vem com estas escolhas.
+      if (item.barcode) rememberBarcode(item.barcode, { name: item.name, location: item.location, category: item.category, unit: item.unit });
       router.back();
     } catch {
       setSaveError('Não foi possível salvar. Tente novamente.');
